@@ -1,0 +1,28 @@
+{
+  "series": "시작하기 · 고정",
+  "slides": [
+    {"type": "cover", "photo": "https://images.pexels.com/photos/4384147/pexels-photo-4384147.jpeg?auto=compress&w=1400", "dark": 0.45,
+     "sub": "처음 오셨다면, 30초만", "title": "WithGrow를\n팔로우하면\n[얻는 3가지]"},
+    {"type": "body", "photo": "https://images.pexels.com/photos/31970783/pexels-photo-31970783.jpeg?auto=compress&w=1400",
+     "label": "왜 만들었나", "title": "계획은 넘치는데\n삶은 [그대로]",
+     "body": "다이어리도, 앱도, 목표도 많습니다.\n부족한 건 계획이 아니라 {행동}입니다."},
+    {"type": "body", "photo": "https://images.pexels.com/photos/14386896/pexels-photo-14386896.jpeg?auto=compress&w=1400", "dark": 0.4,
+     "label": "얻는 것 1", "title": "찔리는\n[불편한 진실]",
+     "body": "듣기 좋은 위로 대신 진짜 이유를 짚고,\n{오늘 바로 할 2분 행동}을 드립니다."},
+    {"type": "body", "photo": "https://images.pexels.com/photos/7063777/pexels-photo-7063777.jpeg?auto=compress&w=1400",
+     "label": "얻는 것 2", "title": "자기계발\n[팩트체크]",
+     "body": "'습관은 21일'? 런던대 연구는 평균 {66일}.\n검증된 연구와 명언만 씁니다."},
+    {"type": "body", "photo": "https://images.pexels.com/photos/18260303/pexels-photo-18260303.jpeg?auto=compress&w=1400", "dark": 0.68,
+     "label": "얻는 것 3", "title": "먼저 겪는 사람의\n[진짜 이야기]",
+     "body": "저도 미루고, 흔들리고, 다시 합니다.\n느끼고 겪은 것을 {그대로} 나눕니다."},
+    {"type": "body", "photo": "https://images.pexels.com/photos/2902747/pexels-photo-2902747.jpeg?auto=compress&w=1400", "dark": 0.66,
+     "label": "우리가 믿는 것", "title": "말보다\n[행동]",
+     "body": "행동 · 작게 · 함께 · 사실대로\n남과 말고, {어제의 나}와 비교합니다."},
+    {"type": "body", "photo": "https://images.pexels.com/photos/4125007/pexels-photo-4125007.jpeg?auto=compress&w=1400", "dark": 0.66,
+     "label": "그로워", "title": "같이 행동하는\n[그로워]",
+     "body": "이곳을 함께 키우는 사람들의 이름입니다.\n계획을 말했으면, {했는지도} 말합니다."},
+    {"type": "body", "photo": "https://images.pexels.com/photos/3830752/pexels-photo-3830752.jpeg?auto=compress&w=1400", "dark": 0.72,
+     "label": "오늘 하나만", "title": "계획만 세우지 말고\n[오늘 하나만]",
+     "body": "요즘 가장 미루고 있는 한 가지,\n{댓글로 딱 한 줄} 남겨 주세요."}
+  ]
+}
