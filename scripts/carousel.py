@@ -143,7 +143,7 @@ def stamp(im, text, cx, cy, radius, color, angle=-14, sub=None):
     ty = c - f.size * 0.62 - (14 if sub else 0)
     ld.text((c - tw / 2, ty), text, font=f, fill=color)
     if sub:
-        sf = font("Bold", int(radius * 0.17))
+        sf = font("Bold", int(radius * 0.24))
         sw = ld.textlength(sub, font=sf)
         ld.text((c - sw / 2, ty + f.size * 1.12), sub, font=sf, fill=color)
     lay = lay.rotate(angle, resample=Image.BICUBIC)
