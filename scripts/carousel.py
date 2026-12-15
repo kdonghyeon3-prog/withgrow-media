@@ -94,7 +94,7 @@ def draw_rich(d, x, y, text, fnt, line_h, color=WHITE, ul_h=10, max_w=W - 2 * M,
             d.text((cx, y), t, font=fnt, fill=accent if orange else color)
             if ul:
                 bb = d.textbbox((cx, y), t, font=fnt)
-                d.rectangle([cx, bb[3] + 6, cx + w, bb[3] + 6 + ul_h], fill=ORANGE)
+                d.rectangle([cx, bb[3] + 6, cx + w, bb[3] + 6 + ul_h], fill=accent)
             cx += w
         y += line_h
     return y
@@ -142,7 +142,7 @@ def base_image(slide, photo):
 def body_block(d, y, slide, c):
     spaced(d, (M, y), slide["label"], font("Bold", 34), c["accent"], 4)
     tf = font("ExtraBold", slide.get("size", 92))
-    y = draw_rich(d, M, y + 70, slide["title"], tf, int(tf.size * 1.25), color=c["fg"])
+    y = draw_rich(d, M, y + 70, slide["title"], tf, int(tf.size * 1.25), color=c["fg"], accent=c["accent"])
     if slide.get("body"):
         y += 50
         y = draw_rich(d, M, y, slide["body"], font("Medium", 40), 66, color=c["body"], accent=c["accent"])
@@ -173,7 +173,7 @@ def render(slide, i, n, series, photo):
         else:
             y = slide.get("y", 620 - (lines * lh) // 2 + 40)
         spaced(d, (M, y - 90), slide["sub"], font("Medium", 36), c["sub"], 3)
-        draw_rich(d, M, y, slide["title"], tf, lh, ul_h=12, color=c["fg"])
+        draw_rich(d, M, y, slide["title"], tf, lh, ul_h=12, color=c["fg"], accent=c["accent"])
     elif t == "number":
         y = slide.get("y", 250)
         spaced(d, (M, y), slide["label"], font("Bold", 34), c["accent"], 4)
@@ -182,7 +182,7 @@ def render(slide, i, n, series, photo):
         bb = d.textbbox((M - 10, y + 40), slide["number"], font=nf)
         y = bb[3] + 60
         tf = font("ExtraBold", slide.get("size", 80))
-        y = draw_rich(d, M, y, slide["title"], tf, int(tf.size * 1.25), color=c["fg"])
+        y = draw_rich(d, M, y, slide["title"], tf, int(tf.size * 1.25), color=c["fg"], accent=c["accent"])
         if slide.get("body"):
             draw_rich(d, M, y + 40, slide["body"], font("Medium", 38), 62, color=c["body"], accent=c["accent"])
     elif t == "compare":
@@ -194,7 +194,7 @@ def render(slide, i, n, series, photo):
             x0 = M + k * (bw + gap)
             label, value = slide[side]
             win = k == 1
-            fill = ORANGE if win else c["box"]
+            fill = c["accent"] if win else c["box"]
             ov = Image.new("RGBA", im.size)
             ImageDraw.Draw(ov).rounded_rectangle([x0, y, x0 + bw, y + bh], 28, fill=fill)
             im.alpha_composite(ov)
@@ -210,7 +210,7 @@ def render(slide, i, n, series, photo):
     elif t == "list":
         y = body_block(d, slide.get("y", 250), {**slide, "body": None}, c) + 70
         for k, item in enumerate(slide["items"], 1):
-            d.ellipse([M, y + 2, M + 62, y + 64], fill=ORANGE)
+            d.ellipse([M, y + 2, M + 62, y + 64], fill=c["accent"])
             num = str(k)
             nf = font("Bold", 36)
             tw = d.textlength(num, font=nf)
@@ -229,6 +229,10 @@ def main():
     spec = json.load(open(os.path.join(folder, "carousel_spec.json"), encoding="utf-8"))
     cache = os.path.join(os.environ.get("TMPDIR", "/tmp"), "withgrow_photos")
     os.makedirs(cache, exist_ok=True)
+    global ORANGE, ORANGE_DARK
+    if "accent" in spec:  # {"dark": "#hex", "light": "#hex"}
+        hx = lambda h: tuple(int(h.lstrip("#")[k:k + 2], 16) for k in (0, 2, 4))
+        ORANGE, ORANGE_DARK = hx(spec["accent"]["dark"]), hx(spec["accent"]["light"])
     slides = spec["slides"]
     for i, s in enumerate(slides, 1):
         print(f"{i:02d} {s.get('label', 'cover')}")
