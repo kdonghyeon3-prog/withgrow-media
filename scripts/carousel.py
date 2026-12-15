@@ -30,7 +30,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_DIR = os.path.join(ROOT, "assets", "fonts")
 
 
+FAMILY = "Pretendard"
+PAPERLOGY = {"Medium": "5Medium", "Bold": "7Bold", "ExtraBold": "8ExtraBold", "Black": "9Black"}
+
+
 def font(weight, size):
+    if FAMILY == "Paperlogy":
+        return ImageFont.truetype(os.path.join(FONT_DIR, f"Paperlogy-{PAPERLOGY[weight]}.ttf"), size)
     return ImageFont.truetype(os.path.join(FONT_DIR, f"Pretendard-{weight}.otf"), size)
 
 
@@ -384,7 +390,10 @@ def main():
     spec = json.load(open(os.path.join(folder, "carousel_spec.json"), encoding="utf-8"))
     cache = os.path.join(os.environ.get("TMPDIR", "/tmp"), "withgrow_photos")
     os.makedirs(cache, exist_ok=True)
-    global ORANGE, ORANGE_DARK
+    global ORANGE, ORANGE_DARK, FAMILY, BODY
+    if spec.get("font") == "Paperlogy":
+        FAMILY = "Paperlogy"
+        BODY = (font("Medium", 44), 72)
     if "accent" in spec:  # {"dark": "#hex", "light": "#hex"}
         hx = lambda h: tuple(int(h.lstrip("#")[k:k + 2], 16) for k in (0, 2, 4))
         ORANGE, ORANGE_DARK = hx(spec["accent"]["dark"]), hx(spec["accent"]["light"])
