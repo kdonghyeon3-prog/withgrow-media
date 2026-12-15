@@ -1,30 +1,92 @@
 {
-  "series": "새해 계획 편",
-  "slides": [
-    {"type": "cover", "theme": "light", "size": 108,
-     "sub": "매년 같은 계획, 같은 곳에서 멈춘다면", "title": "새해 계획,\n2월에 안 무너지는\n[3가지 방법]"},
-    {"type": "body", "theme": "split", "photo": "https://images.pexels.com/photos/28353120/pexels-photo-28353120.jpeg?auto=compress&w=1400", "size": 84,
-     "label": "문제", "title": "매년 같은 계획\n매년 같은 [제자리]",
-     "body": "운동, 다이어트, 독서, 저축.\n작년 목록과 {거의 똑같지} 않나요?"},
-    {"type": "body", "theme": "dark", "photo": "https://images.pexels.com/photos/18542702/pexels-photo-18542702.jpeg?auto=compress&w=1400", "dark": 0.66,
-     "label": "원인", "title": "의지가 아니라\n[세우는 방식]",
-     "body": "계획이 틀린 게 아닙니다.\n{지키기 어려운 모양}으로 세운 것뿐입니다."},
-    {"type": "compare", "theme": "light", "size": 84,
-     "label": "방법 1", "title": "'끊기' 말고\n['하기']로 바꾸기",
-     "left": ["'끊기' 목표", "47.1%"], "right": ["'하기' 목표", "58.9%"],
-     "body": "1년 뒤 성공률 · 스톡홀름대 연구(2020, 1,066명)"},
-    {"type": "number", "theme": "dark", "photo": "https://images.pexels.com/photos/29509534/pexels-photo-29509534.jpeg?auto=compress&w=1400", "dark": 0.78,
-     "label": "방법 2", "number": "94개", "title": "[언제·어디서]까지\n정하기",
-     "body": "94개 연구를 묶어 분석한 결과(2006),\n언제·어디서를 정하면 {눈에 띄게 더} 지켰습니다."},
-    {"type": "body", "theme": "split", "photo": "https://images.pexels.com/photos/1075811/pexels-photo-1075811.jpeg?auto=compress&w=1400", "size": 84, "focus_y": 0.7,
-     "label": "방법 3", "title": "첫 달은 [2분]짜리로",
-     "body": "'매일 1시간 운동'은 쉽게 무너집니다.\n처음엔 {운동화 신고 현관 나가기}까지만."},
-    {"type": "body", "theme": "dark", "photo": "https://images.pexels.com/photos/928854/pexels-photo-928854.jpeg?auto=compress&w=1400", "dark": 0.72,
-     "label": "이렇게 바꿔 보세요", "title": "야식 끊기\n→ [물 한 잔 마시기]",
-     "body": "{밤 9시, 배고프면 부엌에서 물 한 잔.}\n끊기 대신 하기 + 언제·어디서 + 2분."},
-    {"type": "list", "theme": "light", "size": 84,
-     "label": "저장해 두세요", "title": "한 줄 계획 공식",
-     "items": ["'끊기' 대신 {'하기'}로", "{언제·어디서}까지 정하고", "첫 달은 {2분}짜리로"],
-     "body": "내년에 딱 하나만 바꾼다면?\n{한 줄 계획으로 댓글에 남겨 주세요.}"}
-  ]
+ "series": "새해 계획 편",
+ "accent": {
+  "dark": "#5CC98E",
+  "light": "#1F7A4D"
+ },
+ "slides": [
+  {
+   "type": "cover",
+   "theme": "light",
+   "size": 108,
+   "sub": "매년 같은 계획, 같은 곳에서 멈춘다면",
+   "title": "새해 계획,\n2월에 안 무너지는\n[3가지 방법]"
+  },
+  {
+   "type": "body",
+   "theme": "split",
+   "photo": "https://images.pexels.com/photos/28353120/pexels-photo-28353120.jpeg?auto=compress&w=1400",
+   "size": 84,
+   "label": "문제",
+   "title": "매년 같은 계획\n매년 같은 [제자리]",
+   "body": "운동, 다이어트, 독서, 저축.\n작년 목록과 {거의 똑같지} 않나요?"
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/18542702/pexels-photo-18542702.jpeg?auto=compress&w=1400",
+   "dark": 0.66,
+   "label": "원인",
+   "title": "의지가 아니라\n[세우는 방식]",
+   "body": "계획이 틀린 게 아닙니다.\n{지키기 어려운 모양}으로 세운 것뿐입니다."
+  },
+  {
+   "type": "compare",
+   "theme": "light",
+   "size": 84,
+   "label": "방법 1",
+   "title": "'끊기' 말고\n['하기']로 바꾸기",
+   "left": [
+    "'끊기' 목표",
+    "47.1%"
+   ],
+   "right": [
+    "'하기' 목표",
+    "58.9%"
+   ],
+   "body": "1년 뒤 성공률 · 스톡홀름대 연구(2020, 1,066명)"
+  },
+  {
+   "type": "number",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/29509534/pexels-photo-29509534.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "방법 2",
+   "number": "94개",
+   "title": "[언제·어디서]까지\n정하기",
+   "body": "94개 연구를 묶어 분석한 결과(2006),\n언제·어디서를 정하면 {눈에 띄게 더} 지켰습니다."
+  },
+  {
+   "type": "body",
+   "theme": "split",
+   "photo": "https://images.pexels.com/photos/1075811/pexels-photo-1075811.jpeg?auto=compress&w=1400",
+   "size": 84,
+   "focus_y": 0.7,
+   "label": "방법 3",
+   "title": "첫 달은 [2분]짜리로",
+   "body": "'매일 1시간 운동'은 쉽게 무너집니다.\n처음엔 {운동화 신고 현관 나가기}까지만."
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/928854/pexels-photo-928854.jpeg?auto=compress&w=1400",
+   "dark": 0.72,
+   "label": "이렇게 바꿔 보세요",
+   "title": "야식 끊기\n→ [물 한 잔 마시기]",
+   "body": "{밤 9시, 배고프면 부엌에서 물 한 잔.}\n끊기 대신 하기 + 언제·어디서 + 2분."
+  },
+  {
+   "type": "list",
+   "theme": "light",
+   "size": 84,
+   "label": "저장해 두세요",
+   "title": "한 줄 계획 공식",
+   "items": [
+    "'끊기' 대신 {'하기'}로",
+    "{언제·어디서}까지 정하고",
+    "첫 달은 {2분}짜리로"
+   ],
+   "body": "내년에 딱 하나만 바꾼다면?\n{한 줄 계획으로 댓글에 남겨 주세요.}"
+  }
+ ]
 }
