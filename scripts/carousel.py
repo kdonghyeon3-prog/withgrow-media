@@ -15,6 +15,9 @@ import sys
 import urllib.request
 from io import BytesIO
 
+import random
+
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1080, 1350
@@ -123,11 +126,51 @@ def theme_colors(theme):
     return dict(fg=INK, sub=INK2, body=(55, 54, 52), accent=ORANGE_DARK, box=(28, 28, 30, 14))
 
 
+_PAPER = {}
+
+
+def paper(seed=7):
+    """크림 종이 질감: 얼룩(저주파) + 섬유 + 미세 입자 + 가장자리 살짝 어둡게."""
+    if seed in _PAPER:
+        return _PAPER[seed].copy()
+    rng = np.random.default_rng(seed)
+    base = np.array(CREAM, dtype=np.float32)[None, None, :].repeat(H, 0).repeat(W, 1)
+    # 얼룩: 작은 노이즈를 크게 키워 부드럽게
+    blot = np.zeros((H, W), np.float32)
+    for size, amp in ((8, 10.0), (24, 6.0), (90, 3.5)):
+        small = Image.fromarray((rng.random((size * 5 // 4, size)) * 255).astype(np.uint8))
+        blot += (np.asarray(small.resize((W, H), Image.BICUBIC), np.float32) / 255 - 0.5) * amp
+    # 섬유: 가늘고 긴 선
+    fib = Image.new("L", (W, H), 128)
+    fd = ImageDraw.Draw(fib)
+    r = random.Random(seed)
+    for _ in range(1600):
+        x, y = r.uniform(0, W), r.uniform(0, H)
+        a, ln = r.uniform(0, 6.283), r.uniform(6, 40)
+        x2, y2 = x + ln * np.cos(a), y + ln * np.sin(a)
+        fd.line([(x, y), (x2, y2)], fill=r.choice((110, 118, 140, 146)), width=1)
+    fib = np.asarray(fib.filter(ImageFilter.GaussianBlur(0.6)), np.float32) - 128
+    grain = rng.normal(0, 3.2, (H, W)).astype(np.float32)
+    yy, xx = np.mgrid[0:H, 0:W]
+    vign = -((((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) ** 1.5) * 7
+    delta = blot + fib * 0.6 + grain + vign
+    _PAPER['delta'] = delta
+    out = np.clip(base + delta[..., None] * np.array([1.0, 0.97, 0.9]), 0, 255).astype(np.uint8)
+    _PAPER[seed] = Image.fromarray(out, "RGB")
+    return _PAPER[seed].copy()
+
+
+def photo_grain(im, amount=6, seed=3):
+    a = np.asarray(im, np.float32)
+    a += np.random.default_rng(seed).normal(0, amount, a.shape[:2])[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
+
+
 def base_image(slide, photo):
     theme = slide.get("theme", "dark")
     if theme == "dark":
-        return background(photo, slide.get("dark", 0.62), slide.get("focus_y", 0.5))
-    im = Image.new("RGB", (W, H), CREAM)
+        return photo_grain(background(photo, slide.get("dark", 0.62), slide.get("focus_y", 0.5)))
+    im = paper()
     if theme == "split" and photo is not None:
         box = (M, 160, W - M, 640)
         bw, bh = box[2] - box[0], box[3] - box[1]
@@ -135,7 +178,11 @@ def base_image(slide, photo):
         ph = photo.resize((round(photo.width * s), round(photo.height * s)), Image.LANCZOS)
         x = (ph.width - bw) // 2
         y = int((ph.height - bh) * slide.get("focus_y", 0.5))
-        im.paste(ph.crop((x, y, x + bw, y + bh)), box[:2])
+        ph = photo_grain(ph.crop((x, y, x + bw, y + bh)), 5)
+        sh = Image.new("RGBA", (W, H))
+        ImageDraw.Draw(sh).rectangle([box[0] + 6, box[1] + 10, box[2] + 6, box[3] + 10], fill=(60, 45, 30, 60))
+        im = Image.alpha_composite(im.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(10))).convert("RGB")
+        im.paste(ph, box[:2])
     return im
 
 
@@ -221,7 +268,11 @@ def render(slide, i, n, series, photo):
             draw_rich(d, M, y + 30, slide["body"], font("Medium", 40), 64, color=c["body"], accent=c["accent"])
     else:
         body_block(d, slide.get("y", 330 if theme != "split" else 730), slide, c)
-    return im.convert("RGB")
+    im = im.convert("RGB")
+    if theme != "dark":  # 글자까지 종이 결이 묻게 (인쇄 느낌)
+        a = np.asarray(im, np.float32) + _PAPER["delta"][..., None] * 0.5
+        im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
+    return im
 
 
 def main():
