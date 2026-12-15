@@ -4,7 +4,8 @@
 입력: <폴더>/carousel_spec.json, 사진은 photo 값(파일 경로 또는 images.pexels.com / images.unsplash.com URL)
 출력: <폴더>/01_01.jpg ...
 
-글자 표기: {주황 글자}, [주황 밑줄] (제목에서), 줄바꿈은 \n
+글자 표기: {강조색 글자}, [손글씨 밑줄], <형광펜>, 줄바꿈은 \n
+옵션: source(우하단 출처), stamp(표지 도장 {text, sub}), circle(compare 손그림 동그라미)
 theme: dark(사진+어둡게, 기본) / light(크림 배경) / split(위 사진 + 아래 크림)
 type: cover / body / number(큰 숫자) / compare(좌우 비교, right 강조) / list(번호 목록)
 """
@@ -72,33 +73,112 @@ def background(im, dark, focus_y):
 
 
 def parse(line):
-    """{..} 주황 글자, [..] 주황 밑줄 → [(텍스트, 주황?, 밑줄?)]"""
+    """{..} 강조색 글자, [..] 손글씨 밑줄, <..> 형광펜 → [(텍스트, 종류)]"""
     out = []
-    for tok in re.split(r"(\{[^}]*\}|\[[^\]]*\])", line):
+    for tok in re.split(r"(\{[^}]*\}|\[[^\]]*\]|<[^>]*>)", line):
         if not tok:
             continue
-        if tok[0] == "{":
-            out.append((tok[1:-1], True, False))
-        elif tok[0] == "[":
-            out.append((tok[1:-1], False, True))
-        else:
-            out.append((tok, False, False))
+        kind = {"{": "acc", "[": "ul", "<": "hl"}.get(tok[0])
+        out.append((tok[1:-1], kind) if kind else (tok, None))
     return out
 
 
-def draw_rich(d, x, y, text, fnt, line_h, color=WHITE, ul_h=10, max_w=W - 2 * M, accent=ORANGE):
+def _wobble(n, amp, seed, freq=(1.3, 3.1)):
+    r = random.Random(seed)
+    ph = [r.uniform(0, 6.28) for _ in freq]
+    return [amp * sum(np.sin(f * k / max(n - 1, 1) * 6.28 + p) for f, p in zip(freq, ph)) / len(freq)
+            for k in range(n)]
+
+
+def hand_line(d, x0, x1, y, color, width=9, seed=0):
+    """펜으로 그은 듯한 밑줄: 살짝 휘고, 끝이 가늘고, 두 번 겹쳐 그림."""
+    n = max(int((x1 - x0) / 10), 4)
+    for p, off in enumerate((0, 2)):
+        wy = _wobble(n, 3.5, seed + p)
+        pts = [(x0 - 4 + (x1 - x0 + 10) * k / (n - 1), y + wy[k] + off + 4 * k / n) for k in range(n)]
+        for k in range(n - 1):
+            t = k / (n - 1)
+            w = max(2, int(width * (0.55 + 0.45 * np.sin(np.pi * min(1, t * 1.15)))))
+            d.line([pts[k], pts[k + 1]], fill=color, width=w if p == 0 else max(2, w // 2))
+
+
+def highlighter(d, x0, y0, x1, y1, color, seed=0):
+    """형광펜: 살짝 기울고 가장자리가 고르지 않은 반투명 띠."""
+    r = random.Random(seed)
+    top = [(x0 - 6 + (x1 - x0 + 12) * k / 8, y0 + r.uniform(-3, 3) - 2 * k / 8) for k in range(9)]
+    bot = [(x1 + 6 - (x1 - x0 + 12) * k / 8, y1 + r.uniform(-3, 3) - 2 * (8 - k) / 8) for k in range(9)]
+    d.polygon(top + bot, fill=color[:3] + (95,))
+
+
+def hand_circle(d, cx, cy, rx, ry, color, width=6, seed=0):
+    r = random.Random(seed)
+    start = r.uniform(0, 6.28)
+    n = 70
+    wob = _wobble(n, 0.06, seed, (2.0, 5.0))
+    pts = []
+    for k in range(n):
+        a = start + 6.28 * 1.12 * k / (n - 1)
+        f = 1 + wob[k] + 0.04 * k / n
+        pts.append((cx + rx * f * np.cos(a), cy + ry * f * np.sin(a)))
+    d.line(pts, fill=color, width=width, joint="curve")
+
+
+def sprout(d, x, y, color, s=1.0):
+    """WithGrow 새싹 마크 (작은 손그림)."""
+    d.line([(x + 14 * s, y + 34 * s), (x + 14 * s, y + 14 * s)], fill=color, width=max(2, int(3 * s)))
+    d.polygon([(x + 14 * s, y + 16 * s), (x + 2 * s, y + 4 * s), (x + 1 * s, y + 13 * s)], fill=color)
+    d.polygon([(x + 14 * s, y + 14 * s), (x + 28 * s, y + 0 * s), (x + 29 * s, y + 11 * s)], fill=color)
+
+
+def stamp(im, text, cx, cy, radius, color, angle=-14, sub=None):
+    """고무도장: 이중 원 + 글자, 기울이고 잉크가 고르지 않게."""
+    S = radius * 2 + 40
+    lay = Image.new("RGBA", (S, S))
+    ld = ImageDraw.Draw(lay)
+    c = S / 2
+    ld.ellipse([c - radius, c - radius, c + radius, c + radius], outline=color, width=10)
+    ld.ellipse([c - radius + 20, c - radius + 20, c + radius - 20, c + radius - 20], outline=color, width=4)
+    f = font("Black", int(radius * 0.62))
+    tw = ld.textlength(text, font=f)
+    ty = c - f.size * 0.62 - (14 if sub else 0)
+    ld.text((c - tw / 2, ty), text, font=f, fill=color)
+    if sub:
+        sf = font("Bold", int(radius * 0.17))
+        sw = ld.textlength(sub, font=sf)
+        ld.text((c - sw / 2, ty + f.size * 1.12), sub, font=sf, fill=color)
+    lay = lay.rotate(angle, resample=Image.BICUBIC)
+    rng = np.random.default_rng(11)
+    a = np.asarray(lay, np.float32)
+    ink = np.clip(0.55 + rng.random(a.shape[:2]) * 0.6, 0, 1)
+    blot = np.asarray(Image.fromarray((rng.random((12, 12)) * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC), np.float32) / 255
+    a[..., 3] *= np.clip(ink * (0.55 + blot * 0.6), 0, 0.92)
+    im.alpha_composite(Image.fromarray(a.astype(np.uint8), "RGBA"), (int(cx - c), int(cy - c)))
+
+
+def draw_rich(d, x, y, text, fnt, line_h, color=WHITE, ul_h=10, max_w=W - 2 * M, accent=ORANGE, hl=None):
+    seed = len(text)
     for line in text.split("\n"):
         cx = x
-        width = sum(d.textlength(t, font=fnt) for t, _, _ in parse(line))
+        width = sum(d.textlength(t, font=fnt) for t, _ in parse(line))
         if width > max_w:
             print(f"  ! 너무 김 ({int(width)}px > {max_w}px): {line}")
-        for t, orange, ul in parse(line):
+        toks = parse(line)
+        for t, kind in toks:  # 형광펜은 글자 뒤에 먼저
             w = d.textlength(t, font=fnt)
-            d.text((cx, y), t, font=fnt, fill=accent if orange else color)
-            if ul:
+            if kind == "hl":
                 bb = d.textbbox((cx, y), t, font=fnt)
-                d.rectangle([cx, bb[3] + 6, cx + w, bb[3] + 6 + ul_h], fill=accent)
+                mid = (bb[1] + bb[3]) / 2
+                highlighter(d, cx, mid - fnt.size * 0.05, cx + w, bb[3] + fnt.size * 0.12, hl or accent, seed)
             cx += w
+        cx = x
+        for t, kind in toks:
+            w = d.textlength(t, font=fnt)
+            d.text((cx, y), t, font=fnt, fill=accent if kind == "acc" else color)
+            if kind == "ul":
+                bb = d.textbbox((cx, y), t, font=fnt)
+                hand_line(d, cx, cx + w, bb[3] + 10, accent, ul_h, seed)
+            cx += w
+            seed += 1
         y += line_h
     return y
 
@@ -122,8 +202,8 @@ ORANGE_DARK = (214, 98, 40)  # 밝은 배경 위 주황 글자(가독성)
 
 def theme_colors(theme):
     if theme == "dark":
-        return dict(fg=WHITE, sub=GRAY, body=(225, 225, 225), accent=ORANGE, box=(255, 255, 255, 28))
-    return dict(fg=INK, sub=INK2, body=(55, 54, 52), accent=ORANGE_DARK, box=(28, 28, 30, 14))
+        return dict(fg=WHITE, sub=GRAY, body=(225, 225, 225), accent=ORANGE, box=(62, 62, 64), hl=ORANGE_DARK)
+    return dict(fg=INK, sub=INK2, body=(55, 54, 52), accent=ORANGE_DARK, box=(228, 222, 211), hl=ORANGE)
 
 
 _PAPER = {}
@@ -186,88 +266,112 @@ def base_image(slide, photo):
     return im
 
 
+BODY = (font("Medium", 44), 72)
+
+
+def rich(d, x, y, text, fnt, lh, c, color=None, **kw):
+    return draw_rich(d, x, y, text, fnt, lh, color=color or c["fg"], accent=c["accent"], hl=c["hl"], **kw)
+
+
 def body_block(d, y, slide, c):
     spaced(d, (M, y), slide["label"], font("Bold", 34), c["accent"], 4)
     tf = font("ExtraBold", slide.get("size", 92))
-    y = draw_rich(d, M, y + 70, slide["title"], tf, int(tf.size * 1.25), color=c["fg"], accent=c["accent"])
+    y = rich(d, M, y + 70, slide["title"], tf, int(tf.size * 1.25), c)
     if slide.get("body"):
-        y += 50
-        y = draw_rich(d, M, y, slide["body"], font("Medium", 40), 66, color=c["body"], accent=c["accent"])
+        y = rich(d, M, y + 54, slide["body"], *BODY, c, color=c["body"])
     return y
+
+
+def content(d, y, slide, c):
+    """본문 영역을 y부터 그리고 끝 y를 돌려줌 (측정과 실제 그리기에 같이 씀)."""
+    t = slide["type"]
+    if t == "number":
+        spaced(d, (M, y), slide["label"], font("Bold", 34), c["accent"], 4)
+        nf = font("Black", slide.get("num_size", 300))
+        d.text((M - 10, y + 40), slide["number"], font=nf, fill=c["accent"])
+        bb = d.textbbox((M - 10, y + 40), slide["number"], font=nf)
+        tf = font("ExtraBold", slide.get("size", 80))
+        y = rich(d, M, bb[3] + 60, slide["title"], tf, int(tf.size * 1.25), c)
+        if slide.get("body"):
+            y = rich(d, M, y + 44, slide["body"], font("Medium", 42), 68, c, color=c["body"])
+        return y
+    if t == "compare":
+        y = body_block(d, y, {**slide, "body": None}, c) + 70
+        gap, bh = 28, 380
+        bw = (W - 2 * M - gap) // 2
+        for k, side in enumerate(("left", "right")):
+            x0 = M + k * (bw + gap)
+            label, value = slide[side]
+            win = k == 1
+            d.rounded_rectangle([x0, y, x0 + bw, y + bh], 28, fill=c["accent"] if win else c["box"])
+            tc = (255, 255, 255) if win else c["fg"]
+            d.text((x0 + 40, y + 50), label, font=font("Bold", 40), fill=tc)
+            vs = 130
+            while d.textlength(value, font=font("Black", vs)) > bw - 72:
+                vs -= 4
+            vf = font("Black", vs)
+            d.text((x0 + 36, y + 150), value, font=vf, fill=tc)
+            if win and slide.get("circle"):
+                vb = d.textbbox((x0 + 36, y + 150), value, font=vf)
+                hand_circle(d, (vb[0] + vb[2]) / 2, (vb[1] + vb[3]) / 2, (vb[2] - vb[0]) / 2 + 18,
+                            (vb[3] - vb[1]) / 2 + 26, (255, 255, 255), 5, 5)
+        y += bh
+        if slide.get("body"):
+            y = rich(d, M, y + 64, slide["body"], font("Medium", 38), 60, c, color=c["body"])
+        return y
+    if t == "list":
+        y = body_block(d, y, {**slide, "body": None}, c) + 70
+        for k, item in enumerate(slide["items"], 1):
+            d.ellipse([M, y + 2, M + 62, y + 64], fill=c["accent"])
+            nf = font("Bold", 36)
+            tw = d.textlength(str(k), font=nf)
+            d.text((M + 31 - tw / 2, y + 10), str(k), font=nf, fill=(255, 255, 255))
+            rich(d, M + 92, y + 4, item, font("Bold", 48), 60, c, max_w=W - 2 * M - 92)
+            y += 124
+        if slide.get("body"):
+            y = rich(d, M, y + 30, slide["body"], *BODY, c, color=c["body"])
+        return y
+    return body_block(d, y, slide, c)
 
 
 def render(slide, i, n, series, photo):
     theme = slide.get("theme", "dark")
     c = theme_colors(theme)
     im = base_image(slide, photo).convert("RGBA")
-    d = ImageDraw.Draw(im)
+    d = ImageDraw.Draw(im, "RGBA")
     small = font("Medium", 30)
-    spaced(d, (M, 78), "WITHGROW", small, c["sub"], 6)
+    sprout(d, M - 2, 74, c["accent"], 0.95)
+    spaced(d, (M + 38, 78), "WITHGROW", small, c["sub"], 6)
     top_right = series if i == 1 else f"{i:02d} / {n:02d}"
     spaced(d, (W - M, 78), top_right, small, c["sub"], 5, anchor_right=True)
     d.text((M, 1250), "@withgrow__", font=small, fill=c["sub"])
     br = "SWIPE →" if i == 1 else ("저장하고 공유하기" if i == n else "")
     if br:
         spaced(d, (W - M, 1250), br, small, c["sub"], 3, anchor_right=True)
+    if slide.get("source"):
+        sf = font("Medium", 24)
+        d.text((W - M - d.textlength(slide["source"], font=sf), 1196), slide["source"], font=sf, fill=c["sub"])
 
-    t = slide["type"]
-    if t == "cover":
+    if slide["type"] == "cover":
         tf = font("ExtraBold", slide.get("size", 112))
         lines = slide["title"].count("\n") + 1
         lh = int(tf.size * 1.18)
-        if theme == "split":
-            y = 790
-        else:
-            y = slide.get("y", 620 - (lines * lh) // 2 + 40)
+        y = 790 if theme == "split" else slide.get("y", 620 - (lines * lh) // 2 + 40)
         spaced(d, (M, y - 90), slide["sub"], font("Medium", 36), c["sub"], 3)
-        draw_rich(d, M, y, slide["title"], tf, lh, ul_h=12, color=c["fg"], accent=c["accent"])
-    elif t == "number":
-        y = slide.get("y", 250)
-        spaced(d, (M, y), slide["label"], font("Bold", 34), c["accent"], 4)
-        nf = font("Black", slide.get("num_size", 300))
-        d.text((M - 10, y + 40), slide["number"], font=nf, fill=c["accent"])
-        bb = d.textbbox((M - 10, y + 40), slide["number"], font=nf)
-        y = bb[3] + 60
-        tf = font("ExtraBold", slide.get("size", 80))
-        y = draw_rich(d, M, y, slide["title"], tf, int(tf.size * 1.25), color=c["fg"], accent=c["accent"])
-        if slide.get("body"):
-            draw_rich(d, M, y + 40, slide["body"], font("Medium", 38), 62, color=c["body"], accent=c["accent"])
-    elif t == "compare":
-        y = body_block(d, slide.get("y", 250), {**slide, "body": None}, c) + 70
-        gap = 28
-        bw = (W - 2 * M - gap) // 2
-        bh = 380
-        for k, side in enumerate(("left", "right")):
-            x0 = M + k * (bw + gap)
-            label, value = slide[side]
-            win = k == 1
-            fill = c["accent"] if win else c["box"]
-            ov = Image.new("RGBA", im.size)
-            ImageDraw.Draw(ov).rounded_rectangle([x0, y, x0 + bw, y + bh], 28, fill=fill)
-            im.alpha_composite(ov)
-            d = ImageDraw.Draw(im)
-            tc = (255, 255, 255) if win else c["fg"]
-            d.text((x0 + 40, y + 50), label, font=font("Bold", 40), fill=tc)
-            vs = 130
-            while d.textlength(value, font=font("Black", vs)) > bw - 72:
-                vs -= 4
-            d.text((x0 + 36, y + 150), value, font=font("Black", vs), fill=tc)
-        if slide.get("body"):
-            draw_rich(d, M, y + bh + 60, slide["body"], font("Medium", 36), 58, color=c["body"], accent=c["accent"])
-    elif t == "list":
-        y = body_block(d, slide.get("y", 250), {**slide, "body": None}, c) + 70
-        for k, item in enumerate(slide["items"], 1):
-            d.ellipse([M, y + 2, M + 62, y + 64], fill=c["accent"])
-            num = str(k)
-            nf = font("Bold", 36)
-            tw = d.textlength(num, font=nf)
-            d.text((M + 31 - tw / 2, y + 10), num, font=nf, fill=(255, 255, 255))
-            draw_rich(d, M + 92, y + 6, item, font("Bold", 46), 60, color=c["fg"], accent=c["accent"], max_w=W - 2 * M - 92)
-            y += 120
-        if slide.get("body"):
-            draw_rich(d, M, y + 30, slide["body"], font("Medium", 40), 64, color=c["body"], accent=c["accent"])
+        rich(d, M, y, slide["title"], tf, lh, c, ul_h=13)
+        if slide.get("stamp"):
+            st = slide["stamp"]
+            stamp(im, st["text"], st.get("x", W - M - 150), st.get("y", 1000), st.get("r", 150), c["accent"],
+                  st.get("angle", -14), st.get("sub"))
     else:
-        body_block(d, slide.get("y", 330 if theme != "split" else 730), slide, c)
+        top, bottom = (700, 1180) if theme == "split" else (180, 1170)
+        if "y" in slide:
+            y0 = slide["y"]
+        else:  # 세로 가운데 정렬: 빈 그림에 먼저 그려서 높이를 잼
+            dummy = ImageDraw.Draw(Image.new("RGBA", (W, H)), "RGBA")
+            h = content(dummy, 0, slide, c)
+            y0 = max(top, int(top + (bottom - top - h) / 2 - (20 if theme != "split" else 0)))
+        content(d, y0, slide, c)
     im = im.convert("RGB")
     if theme != "dark":  # 글자까지 종이 결이 묻게 (인쇄 느낌)
         a = np.asarray(im, np.float32) + _PAPER["delta"][..., None] * 0.5
