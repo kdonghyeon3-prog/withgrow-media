@@ -102,6 +102,7 @@ WithGrow(@withgrow__)는 자기계발·성장 SNS 브랜드입니다. 지금은 
 |---|---|---|
 | `NN_NN.jpg` + `caption.txt` | 인스타 캐러셀 | 위 디자인 규칙대로 제작 → `publish.py` |
 | `reel.mp4` | 인스타 릴스 | `python3 -I scripts/make_reel.py <폴더>` (1080×1920, 음악 없음. 음악은 앱에서 추가) |
+| `reel.mp4` (H님 촬영본) | 인스타 릴스 | 영상 + `edit_spec.json` → `python3 -I scripts/edit_reel.py <폴더>` (무음 컷·확대·팝 자막·B롤). 컨셉·대본·촬영법은 `references/reel-guide.md` |
 | `threads.md` | 스레드 | 공통점 하나당 글 하나, 하루 1개씩 시리즈로. 글당 500자 이내 |
 | `blog.md` | 네이버 블로그/티스토리 | 캐러셀을 길게 풀어쓴 버전. 맨 위 주석에 검색 키워드와 사용할 이미지를 적음. 직접 붙여넣기 |
 
