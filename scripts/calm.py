@@ -261,6 +261,91 @@ def quiet_card(s, cache, idx):
     return im
 
 
+
+INK2, SOFT2 = (34, 32, 30), (98, 95, 90)
+
+
+def ink_lines(d, x, y, lines, reg, bold, lh, color, anchor="la", uline_col=(60, 58, 54)):
+    """종이 위 진한 글씨. 강조 = 굵기 + 가는 밑줄. anchor 'ma'면 가운데 정렬."""
+    for ln in lines:
+        segs = rich_segments(ln)
+        total = sum((bold if a else reg).getlength(p) for p, a in segs)
+        xx = x - total / 2 if anchor == "ma" else x
+        for part, acc in segs:
+            f = bold if acc else reg
+            d.text((xx, y), part, font=f, fill=color)
+            w = f.getlength(part)
+            if acc:
+                d.line([(xx + 2, y + lh * 0.86), (xx + w - 2, y + lh * 0.86)], fill=uline_col, width=2)
+            xx += w
+        y += lh
+    return y
+
+
+def quiet_footer(d, m=72):
+    spaced(d, (m, H - 98), "WITHGROW", qfont("Pretendard-Medium.otf", 22), (150, 146, 138), 6)
+    d.text((W - m, H - 98), "어제보다 1% 더 나은 오늘", font=qfont("Pretendard-Medium.otf", 22), fill=(150, 146, 138), anchor="ra")
+
+
+def quiet_text_block(s, size=72):
+    reg, bold = qfont("GowunBatang-Regular.ttf", size), qfont("GowunBatang-Bold.ttf", size)
+    bf = qfont("Pretendard-Medium.otf", 40)
+    title = s["title"].split("\n")
+    body = [b.replace("{", "").replace("}", "") for b in s.get("body", "").split("\n")] if s.get("body") else []
+    return reg, bold, int(size * 1.32), bf, 64, title, body
+
+
+def quiet_layout(s, cache, idx):
+    lay = s.get("layout", "photo")
+    im = paper(s.get("seed", 3))
+    d = ImageDraw.Draw(im)
+    reg, bold, tlh, bf, blh, title, body = quiet_text_block(s, s.get("qsize", 72))
+    num = qfont("Pretendard-Medium.otf", 24)
+    src = lambda w, h: mute(phone_look(cover_crop(load_photo(s["photo"], cache), w, h, s.get("focus_y", 0.5)), s.get("seed", 3)))
+
+    if lay == "veil":      # 사진 전체를 반투명하게 깔고 그 위에 진한 글씨 (가운데)
+        ph = src(W, H)
+        im = Image.blend(ph, im, s.get("veil", 0.74))
+        d = ImageDraw.Draw(im)
+        th = tlh * len(title) + (44 + blh * len(body) if body else 0)
+        y = (H - th) // 2 - 20
+        spaced(d, (W / 2 - 18, y - 110), f"{idx:02d}", num, (90, 86, 80), 4)
+        y = ink_lines(d, W / 2, y, title, reg, bold, tlh, INK2, "ma")
+        if body:
+            ink_lines(d, W / 2, y + 44, body, bf, bf, blh, (70, 67, 62), "ma")
+    elif lay == "small":   # 작은 사진 + 아래 글씨 (종이 여백 많이)
+        pw, phh = s.get("pw", 560), s.get("ph", 640)
+        x0 = (W - pw) // 2 if s.get("align", "center") == "center" else 120
+        th = phh + 90 + tlh * len(title) + (36 + blh * len(body) if body else 0)
+        y = (H - th) // 2 - 30
+        im.paste(src(pw, phh), (x0, y))
+        y += phh + 90
+        anc, tx = ("ma", W / 2) if s.get("align", "center") == "center" else ("la", 120)
+        y = ink_lines(d, tx, y, title, reg, bold, tlh, INK2, anc)
+        if body:
+            ink_lines(d, tx, y + 36, body, bf, bf, blh, SOFT2, anc)
+        spaced(d, (72, 72), f"{idx:02d}", num, (130, 126, 118), 4)
+    elif lay == "half":    # 위 절반 사진(가장자리까지) + 아래 종이에 글씨
+        phh = s.get("ph", 700)
+        im.paste(src(W, phh), (0, 0))
+        y = phh + 96
+        spaced(d, (96, y - 4), f"{idx:02d}", num, (130, 126, 118), 4)
+        y = ink_lines(d, 96, y + 56, title, reg, bold, tlh, INK2)
+        if body:
+            ink_lines(d, 96, y + 32, body, bf, bf, blh, SOFT2)
+    elif lay == "text":    # 사진 없이 글씨만, 가운데
+        th = tlh * len(title) + (44 + blh * len(body) if body else 0)
+        y = (H - th) // 2 - 20
+        sprout(d, W / 2 - 18, y - 120, (120, 140, 118), 1.2)
+        y = ink_lines(d, W / 2, y, title, reg, bold, tlh, INK2, "ma")
+        if body:
+            ink_lines(d, W / 2, y + 44, body, bf, bf, blh, SOFT2, "ma")
+    else:
+        return quiet_card(s, cache, idx)
+    quiet_footer(d)
+    return im
+
+
 def quiet_cover(s, cache):
     im = mute(phone_look(cover_crop(load_photo(s["photo"], cache), W, H, s.get("focus_y", 0.5))))
     g = Image.new("L", (1, H))
@@ -284,7 +369,7 @@ def render(s, cache, idx=1):
     if MOOD == "quiet" and t == "cover":
         return quiet_cover(s, cache)
     if MOOD == "quiet" and t == "photo":
-        return quiet_card(s, cache, idx)
+        return quiet_layout(s, cache, idx)
     if t == "cover":
         im = phone_look(grade(cover_crop(load_photo(s["photo"], cache), W, H, s.get("focus_y", 0.5))))
         g = Image.new("L", (1, H))
