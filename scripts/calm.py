@@ -97,6 +97,46 @@ def handle(d, color):
     d.text((W / 2, H - 62), "@withgrow__", font=font("Medium", 28), fill=color, anchor="ma")
 
 
+def photo_card(s, cache):
+    """종이 위 큰 사진 + 사진 안 아래쪽에 글씨 (어두운 그라데이션으로 가독성 확보)."""
+    m, top, bottom = 54, 54, 128
+    pw, ph = W - 2 * m, H - top - bottom
+    im = paper(s.get("seed", 3))
+    photo = grade(cover_crop(load_photo(s["photo"], cache), pw, ph, s.get("focus_y", 0.5)))
+    tf, tlh = font("Bold", s.get("size", 80)), int(s.get("size", 80) * 1.22)
+    bf, blh = font("Medium", 44), 68
+    lab = font("Bold", 34)
+    title, body = s["title"].split("\n"), s.get("body", "").split("\n") if s.get("body") else []
+    text_h = (60 if s.get("label") else 0) + tlh * len(title) + (30 + blh * len(body) if body else 0)
+    y0 = ph - 80 - text_h
+    # 글자 영역 위부터 아래로 점점 어둡게
+    start = max(0, y0 - 260)
+    g = Image.new("L", (1, ph), 0)
+    for y in range(start, ph):
+        v = min(1.0, (y - start) / max(1, ph - start) * 1.6)
+        g.putpixel((0, y), int(255 * s.get("scrim", 0.78) * v ** 1.2))
+    photo = Image.composite(Image.new("RGB", (pw, ph), (12, 12, 12)), photo, g.resize((pw, ph)))
+    d = ImageDraw.Draw(photo)
+    x, y = 56, y0
+    if s.get("label"):
+        d.text((x, y), s["label"], font=lab, fill=(150, 220, 175))
+        y += 60
+    for ln in title:
+        d.text((x, y), ln, font=tf, fill=(255, 255, 255))
+        y += tlh
+    if body:
+        y += 30
+        for ln in body:
+            d.text((x, y), ln, font=bf, fill=(232, 232, 228))
+            y += blh
+    im.paste(photo, (m, top))
+    d = ImageDraw.Draw(im)
+    if s.get("page"):
+        d.text((m, H - 82), s["page"], font=font("Medium", 28), fill=(150, 147, 140))
+    d.text((W - m, H - 82), "@withgrow__", font=font("Medium", 28), fill=(150, 147, 140), anchor="ra")
+    return im
+
+
 def render(s, cache):
     t = s["type"]
     if t == "cover":
@@ -104,8 +144,8 @@ def render(s, cache):
         # 아래쪽만 살짝 어둡게 (글자 자리)
         g = Image.new("L", (1, H))
         for y in range(H):
-            v = max(0.0, (y / H - 0.45) / 0.55)
-            g.putpixel((0, y), int(255 * min(0.62, v ** 1.4 * 0.75)))
+            v = max(0.0, (y / H - 0.3) / 0.7)
+            g.putpixel((0, y), int(255 * min(0.8, v ** 1.2 * 1.0)))
         im = Image.composite(Image.new("RGB", (W, H), (10, 10, 10)), im, g.resize((W, H)))
         d = ImageDraw.Draw(im)
         tf, lh = font("Bold", s.get("size", 108)), int(s.get("size", 108) * 1.2)
@@ -116,6 +156,8 @@ def render(s, cache):
             d.text((96, y0 + k * lh), ln, font=tf, fill=(255, 255, 255))
         return im
 
+    if t == "photo":
+        return photo_card(s, cache)
     im = paper(s.get("seed", 3))
     d = ImageDraw.Draw(im)
     tf, tlh = font("Bold", 72), 94

@@ -1,21 +1,19 @@
 {
  "font": "Paperlogy",
  "slides": [
-  {"type": "cover", "photo": "https://images.pexels.com/photos/7501392/pexels-photo-7501392.jpeg?auto=compress&w=1400", "sub": "어제보다 1% 더 나은 오늘", "title": "기상 편"},
-  {"type": "card", "photo": "https://images.pexels.com/photos/8345986/pexels-photo-8345986.jpeg?auto=compress&w=1400", "title": "'5분만 더'가\n30분이 되는 아침",
-   "body": "일어나야 하는 건 아는데\n몸이 이불 밖으로 안 나가죠.\n의지가 약해서가 아니에요."},
-  {"type": "card", "photo": "https://images.pexels.com/photos/36252245/pexels-photo-36252245.jpeg?auto=compress&w=1400", "title": "아침은\n전날 밤에 정해져요",
-   "body": "늦게 자고 일찍 일어나려니\n몸이 버티는 거예요.\n기상은 아침보다 밤 문제입니다."},
-  {"type": "card", "photo": "https://images.pexels.com/photos/6940873/pexels-photo-6940873.jpeg?auto=compress&w=1400", "title": "1. 알람은 멀리",
-   "body": "침대 옆 알람은 끄고 다시 눕기 쉬워요.\n걸어가야 끌 수 있게\n방 반대편에 둡니다.",
-   "stickers": [{"text": "방 반대편", "x": 0.66, "y": 0.1}]},
-  {"type": "card", "photo": "https://images.pexels.com/photos/31544499/pexels-photo-31544499.jpeg?auto=compress&w=1400", "title": "2. 첫 동작 하나",
-   "body": "눈 뜨고 할 일을 안 정해 두면\n손이 폰부터 찾습니다.\n'물 한 잔'처럼 하나만 정해 두세요.",
-   "stickers": [{"text": "물 한 잔", "x": -0.14, "y": 0.62}]},
-  {"type": "card", "photo": "https://images.pexels.com/photos/10012499/pexels-photo-10012499.jpeg?auto=compress&w=1400", "title": "3. 10분씩만 당기기",
-   "body": "갑자기 6시 기상은 오래 못 갑니다.\n어제보다 10분만 일찍.\n조금씩 당기는 게 오래 갑니다.",
-   "stickers": [{"text": "-10분", "x": 0.74, "y": 0.72}]},
-  {"type": "text", "mark": true, "title": "내일 아침,\n딱 1%만",
-   "body": "내일 눈 뜨고 할 첫 동작 하나를\n댓글에 남겨 주세요.\n아침에 같이 확인해요."}
+  {"type": "cover", "photo": "https://images.pexels.com/photos/8345986/pexels-photo-8345986.jpeg?auto=compress&w=1400", "size": 96, "sub": "어제보다 1% 더 나은 오늘 · 기상 편",
+   "title": "저도 알람 끄고\n다시 눕던\n사람이었어요"},
+  {"type": "photo", "photo": "https://images.pexels.com/photos/4546117/pexels-photo-4546117.jpeg?auto=compress&w=1400", "label": "처음의 나", "title": "저도 처음엔\n못 일어났어요",
+   "body": "알람을 끄고, 다시 눕고.\n의지가 약한 줄만 알았어요.", "page": "02 / 07"},
+  {"type": "photo", "photo": "https://images.pexels.com/photos/36252245/pexels-photo-36252245.jpeg?auto=compress&w=1400", "label": "알고 보니", "title": "아침은\n전날 밤에 정해지더라고요",
+   "body": "늦게 자고 일찍 일어나려니\n몸이 버틸 수밖에 없었어요.", "page": "03 / 07"},
+  {"type": "photo", "photo": "https://images.pexels.com/photos/6940873/pexels-photo-6940873.jpeg?auto=compress&w=1400", "label": "제가 바꾼 것 1", "title": "알람은 멀리",
+   "body": "걸어가야 끌 수 있게\n방 반대편에 뒀어요.", "page": "04 / 07"},
+  {"type": "photo", "photo": "https://images.pexels.com/photos/31544499/pexels-photo-31544499.jpeg?auto=compress&w=1400", "label": "제가 바꾼 것 2", "title": "눈 뜨면 물 한 잔",
+   "body": "폰보다 먼저 할 일을\n하나 정해 뒀어요.", "page": "05 / 07", "scrim": 0.85},
+  {"type": "photo", "photo": "https://images.pexels.com/photos/10012499/pexels-photo-10012499.jpeg?auto=compress&w=1400", "label": "제가 바꾼 것 3", "title": "10분씩만 당기기",
+   "body": "갑자기 6시 말고,\n어제보다 10분만 일찍.", "page": "06 / 07"},
+  {"type": "photo", "photo": "https://images.pexels.com/photos/7501392/pexels-photo-7501392.jpeg?auto=compress&w=1400", "label": "오늘의 1%", "title": "그렇게\n일어나게 됐어요",
+   "body": "내일 눈 뜨고 할 첫 동작 하나,\n댓글에 남겨 주세요.", "page": "07 / 07"}
  ]
 }
