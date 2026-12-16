@@ -86,15 +86,15 @@ def center_text(d, y, text, fnt, lh, fill):
 
 
 def sticker(d, x, y, text):
-    f = font("Bold", 30)
+    f = font("Bold", 36)
     tw = f.getlength(text)
-    pad_x, h = 22, 60
+    pad_x, h = 24, 70
     d.rectangle([x, y, x + tw + pad_x * 2, y + h], fill=(255, 255, 255), outline=INK, width=3)
     d.text((x + pad_x, y + h / 2), text, font=f, fill=INK, anchor="lm")
 
 
 def handle(d, color):
-    d.text((W / 2, H - 62), "@withgrow__", font=font("Medium", 24), fill=color, anchor="ma")
+    d.text((W / 2, H - 62), "@withgrow__", font=font("Medium", 28), fill=color, anchor="ma")
 
 
 def render(s, cache):
@@ -108,19 +108,19 @@ def render(s, cache):
             g.putpixel((0, y), int(255 * min(0.62, v ** 1.4 * 0.75)))
         im = Image.composite(Image.new("RGB", (W, H), (10, 10, 10)), im, g.resize((W, H)))
         d = ImageDraw.Draw(im)
-        tf, lh = font("Bold", s.get("size", 92)), int(s.get("size", 92) * 1.22)
+        tf, lh = font("Bold", s.get("size", 108)), int(s.get("size", 108) * 1.2)
         n = len(s["title"].split("\n"))
         y0 = H - 150 - lh * n
-        d.text((96, y0 - 70), s.get("sub", ""), font=font("Medium", 34), fill=(235, 235, 235))
+        d.text((96, y0 - 80), s.get("sub", ""), font=font("Medium", 40), fill=(235, 235, 235))
         for k, ln in enumerate(s["title"].split("\n")):
             d.text((96, y0 + k * lh), ln, font=tf, fill=(255, 255, 255))
         return im
 
     im = paper(s.get("seed", 3))
     d = ImageDraw.Draw(im)
-    tf, tlh = font("Bold", 60), 80
-    bf, blh = font("Medium", 34), 56
-    size = 560 if t == "card" else 0
+    tf, tlh = font("Bold", 72), 94
+    bf, blh = font("Medium", 42), 66
+    size = s.get("photo_size", 500) if t == "card" else 0
     block = (size + 90 if size else 0) + lines_h(d, s["title"], tf, tlh) + 44 + lines_h(d, s.get("body", ""), bf, blh)
     if s.get("mark"):
         block += 90
