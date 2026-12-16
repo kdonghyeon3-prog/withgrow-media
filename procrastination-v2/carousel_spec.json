@@ -65,7 +65,7 @@
    "title": "미루고 있다면\n이 순서로",
    "items": [
     "<용서>: 어제 미룬 건 어제로",
-    "<2분>: 기분은 두고 손만 대기",
+    "<손대기>: 기분은 두고 손만 대기",
     "<말하기>: 지금 시작한다고 말하기"
    ],
    "photo": "https://images.pexels.com/photos/5717409/pexels-photo-5717409.jpeg?auto=compress&w=1400",
@@ -85,9 +85,9 @@
    "theme": "dark",
    "photo": "https://images.pexels.com/photos/7983348/pexels-photo-7983348.jpeg?auto=compress&w=1400",
    "dark": 0.62,
-   "label": "처방 2 · 2분",
+   "label": "처방 2 · 손대기",
    "title": "기분이 나아지길\n[기다리지 않기]",
-   "body": "하기 싫은 마음은 그대로 두고\n{딱 2분만} 손을 댑니다."
+   "body": "하기 싫은 마음은 그대로 두고\n{일단 손만} 댑니다."
   },
   {
    "type": "body",
@@ -102,8 +102,8 @@
    "type": "body",
    "theme": "dark",
    "label": "지금 같이 해요",
-   "title": "댓글에\n['2분 시작']",
-   "body": "미루던 일을 적고 '2분 시작'을 남겨 주세요.\n{답글로 응원하겠습니다.}",
+   "title": "댓글에\n['지금 시작']",
+   "body": "미루던 일을 적고 '지금 시작'을 남겨 주세요.\n{답글로 응원하겠습니다.}",
    "photo": "https://images.pexels.com/photos/1075811/pexels-photo-1075811.jpeg?auto=compress&w=1400",
    "dark": 0.66
   }
