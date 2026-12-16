@@ -1,0 +1,108 @@
+{
+ "series": "기상 편",
+ "accent": {
+  "dark": "#F0894A",
+  "light": "#D66228"
+ },
+ "slides": [
+  {
+   "type": "cover",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/7303688/pexels-photo-7303688.jpeg?auto=compress&w=1400",
+   "dark": 0.62,
+   "size": 104,
+   "sub": "어제보다 1% 더 나은 오늘",
+   "title": "알람 5개로도\n못 일어나던 제가\n바뀐 [3가지 방법]"
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/7622520/pexels-photo-7622520.jpeg?auto=compress&w=1400",
+   "dark": 0.66,
+   "label": "예전의 나",
+   "title": "알람 5개를\n[다 끄고] 다시 잤어요",
+   "body": "눈 뜨면 이미 9시.\n매일 {허둥지둥} 하루를 시작했죠.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/16497539/pexels-photo-16497539.jpeg?auto=compress&w=1400",
+   "dark": 0.7,
+   "label": "그때 생각",
+   "title": "제가 [의지가 약한]\n사람인 줄 알았어요",
+   "body": "다짐은 매일 했어요.\n그런데 {다음 날 아침엔} 늘 똑같았죠.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/6943446/pexels-photo-6943446.jpeg?auto=compress&w=1400",
+   "dark": 0.7,
+   "label": "알고 보니",
+   "title": "문제는 아침이 아니라\n[전날 밤]이었어요",
+   "body": "새벽 1시까지 침대에서 폰.\n그러고 7시에 일어나려 했으니\n{몸이 버틸 수밖에요.}",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/4195335/pexels-photo-4195335.jpeg?auto=compress&w=1400",
+   "dark": 0.72,
+   "label": "바꾼 것 1",
+   "title": "폰은 [거실에서] 충전",
+   "body": "침대에 폰이 없으니 일찍 잠들고,\n알람을 끄려면 {걸어 나가야} 했어요.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/20383452/pexels-photo-20383452.jpeg?auto=compress&w=1400",
+   "dark": 0.68,
+   "label": "바꾼 것 2",
+   "title": "알람은 [딱 1개]",
+   "body": "5개면 '아직 4개 남았다'며 또 자요.\n{하나뿐이면, 그게 마지막}이에요.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/8353689/pexels-photo-8353689.jpeg?auto=compress&w=1400",
+   "dark": 0.66,
+   "label": "바꾼 것 3",
+   "title": "하루 [10분씩만]",
+   "body": "9시에서 바로 6시는 무리였어요.\n어제보다 10분 일찍. {그게 제 1%였어요.}",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/12699966/pexels-photo-12699966.jpeg?auto=compress&w=1400",
+   "dark": 0.68,
+   "label": "지금의 나",
+   "title": "이제 [6시 반]에\n일어나요",
+   "body": "남는 아침엔 커피 한 잔 내리고\n{하루를 제가 먼저} 시작해요.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/3231743/pexels-photo-3231743.jpeg?auto=compress&w=1400",
+   "dark": 0.74,
+   "label": "오늘 바로 해볼 한 가지",
+   "title": "오늘 밤,\n[폰은 침대 밖에]",
+   "body": "충전기를 거실로 옮기고\n알람은 {딱 1개만} 맞춰 보세요.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/5628406/pexels-photo-5628406.jpeg?auto=compress&w=1400",
+   "dark": 0.7,
+   "label": "마지막으로",
+   "title": "내일은\n[딱 10분만] 일찍.",
+   "body": "{몇 시에 일어날지}\n{댓글로 남겨 주세요.}",
+   "y": 330
+  }
+ ]
+}
