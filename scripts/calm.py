@@ -16,6 +16,7 @@ spec:
 import json
 import os
 import random
+import re
 import sys
 
 import numpy as np
@@ -97,63 +98,98 @@ def handle(d, color):
     d.text((W / 2, H - 62), "@withgrow__", font=font("Medium", 28), fill=color, anchor="ma")
 
 
+HILITE = (255, 206, 120)   # 강조: 따뜻한 노랑
+
+
+def phone_look(im, seed=0):
+    """스톡 사진 티 줄이기: 폰 카메라 같은 입자, 살짝 부드럽게, 가장자리 어둡게, 하이라이트 눌러 주기."""
+    rng = np.random.default_rng(seed)
+    im = im.filter(ImageFilter.GaussianBlur(0.6))
+    a = np.asarray(im, np.float32)
+    h, w = a.shape[:2]
+    a = 255 * (a / 255) ** 1.04                         # 살짝 낮은 대비
+    a = np.minimum(a, 238)                               # 하이라이트 눌러 폰 사진처럼
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)
+    a *= (1 - 0.22 * np.clip(r - 0.55, 0, 1) ** 1.5)[..., None]
+    a += rng.normal(0, 7, (h, w, 1))                     # 센서 입자
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def rich_segments(line):
+    out = []
+    for m in re.finditer(r"\{([^}]*)\}|([^{]+)", line):
+        out.append((m.group(1), True) if m.group(1) is not None else (m.group(2), False))
+    return out
+
+
+def draw_lines(base, x, y, lines, fnt, lh, color, shadow=True):
+    """글자 뒤에 부드러운 그림자를 깔아 어떤 사진에서도 읽히게. {강조}는 노랑."""
+    if shadow:
+        sh = Image.new("L", base.size, 0)
+        sd = ImageDraw.Draw(sh)
+        yy = y
+        for ln in lines:
+            sd.text((x, yy + 3), ln.replace("{", "").replace("}", ""), font=fnt, fill=170)
+            yy += lh
+        sh = sh.filter(ImageFilter.GaussianBlur(9))
+        base.paste(Image.new("RGB", base.size, (0, 0, 0)), (0, 0), sh)
+    d = ImageDraw.Draw(base)
+    for ln in lines:
+        xx = x
+        for part, acc in rich_segments(ln):
+            d.text((xx, y), part, font=fnt, fill=HILITE if acc else color)
+            xx += fnt.getlength(part)
+        y += lh
+    return y
+
+
 def photo_card(s, cache):
-    """종이 위 큰 사진 + 사진 안 아래쪽에 글씨 (어두운 그라데이션으로 가독성 확보)."""
-    m, top, bottom = 54, 54, 128
+    """종이 위 큰 사진 + 사진 안 아래쪽에 큰 글씨 (그라데이션 + 글자 그림자로 가독성)."""
+    m, top, bottom = 48, 48, 116
     pw, ph = W - 2 * m, H - top - bottom
     im = paper(s.get("seed", 3))
-    photo = grade(cover_crop(load_photo(s["photo"], cache), pw, ph, s.get("focus_y", 0.5)))
-    tf, tlh = font("Bold", s.get("size", 80)), int(s.get("size", 80) * 1.22)
-    bf, blh = font("Medium", 44), 68
-    lab = font("Bold", 34)
+    photo = phone_look(grade(cover_crop(load_photo(s["photo"], cache), pw, ph, s.get("focus_y", 0.5))), s.get("seed", 3))
+    size = s.get("size", 92)
+    tf, tlh = font("ExtraBold", size), int(size * 1.2)
+    bf, blh = font("Bold", 50), 74
+    lab = font("Bold", 38)
     title, body = s["title"].split("\n"), s.get("body", "").split("\n") if s.get("body") else []
-    text_h = (60 if s.get("label") else 0) + tlh * len(title) + (30 + blh * len(body) if body else 0)
-    y0 = ph - 80 - text_h
-    # 글자 영역 위부터 아래로 점점 어둡게
-    start = max(0, y0 - 260)
+    text_h = (66 if s.get("label") else 0) + tlh * len(title) + (34 + blh * len(body) if body else 0)
+    y0 = ph - 76 - text_h
+    start = max(0, y0 - 300)
     g = Image.new("L", (1, ph), 0)
     for y in range(start, ph):
-        v = min(1.0, (y - start) / max(1, ph - start) * 1.6)
-        g.putpixel((0, y), int(255 * s.get("scrim", 0.78) * v ** 1.2))
-    photo = Image.composite(Image.new("RGB", (pw, ph), (12, 12, 12)), photo, g.resize((pw, ph)))
-    d = ImageDraw.Draw(photo)
-    x, y = 56, y0
+        v = min(1.0, (y - start) / max(1, ph - start) * 1.5)
+        g.putpixel((0, y), int(255 * s.get("scrim", 0.86) * v ** 1.1))
+    photo = Image.composite(Image.new("RGB", (pw, ph), (10, 10, 10)), photo, g.resize((pw, ph)))
+    x, y = 58, y0
     if s.get("label"):
-        d.text((x, y), s["label"], font=lab, fill=(205, 205, 198))
-        y += 60
-    for ln in title:
-        d.text((x, y), ln, font=tf, fill=(255, 255, 255))
-        y += tlh
+        y = draw_lines(photo, x, y, [s["label"]], lab, 66, (215, 215, 208), shadow=False)
+    y = draw_lines(photo, x, y, title, tf, tlh, (255, 255, 255))
     if body:
-        y += 30
-        for ln in body:
-            d.text((x, y), ln, font=bf, fill=(232, 232, 228))
-            y += blh
+        draw_lines(photo, x, y + 34, body, bf, blh, (238, 238, 234))
     im.paste(photo, (m, top))
     d = ImageDraw.Draw(im)
-    if s.get("page"):
-        d.text((m, H - 82), s["page"], font=font("Medium", 28), fill=(150, 147, 140))
-    d.text((W - m, H - 82), "@withgrow__", font=font("Medium", 28), fill=(150, 147, 140), anchor="ra")
+    d.text((W - m, H - 76), "@withgrow__", font=font("Medium", 28), fill=(150, 147, 140), anchor="ra")
     return im
 
 
 def render(s, cache):
     t = s["type"]
     if t == "cover":
-        im = grade(cover_crop(load_photo(s["photo"], cache), W, H, s.get("focus_y", 0.5)))
-        # 아래쪽만 살짝 어둡게 (글자 자리)
+        im = phone_look(grade(cover_crop(load_photo(s["photo"], cache), W, H, s.get("focus_y", 0.5))))
         g = Image.new("L", (1, H))
         for y in range(H):
-            v = max(0.0, (y / H - 0.3) / 0.7)
-            g.putpixel((0, y), int(255 * min(0.8, v ** 1.2 * 1.0)))
+            v = max(0.0, (y / H - 0.28) / 0.72)
+            g.putpixel((0, y), int(255 * min(0.86, v ** 1.1)))
         im = Image.composite(Image.new("RGB", (W, H), (10, 10, 10)), im, g.resize((W, H)))
-        d = ImageDraw.Draw(im)
-        tf, lh = font("Bold", s.get("size", 108)), int(s.get("size", 108) * 1.2)
-        n = len(s["title"].split("\n"))
-        y0 = H - 150 - lh * n
-        d.text((96, y0 - 80), s.get("sub", ""), font=font("Medium", 40), fill=(235, 235, 235))
-        for k, ln in enumerate(s["title"].split("\n")):
-            d.text((96, y0 + k * lh), ln, font=tf, fill=(255, 255, 255))
+        size = s.get("size", 112)
+        tf, lh = font("ExtraBold", size), int(size * 1.18)
+        lines = s["title"].split("\n")
+        y0 = H - 140 - lh * len(lines)
+        draw_lines(im, 84, y0 - 90, [s.get("sub", "")], font("Bold", 42), 60, (225, 225, 220), shadow=False)
+        draw_lines(im, 84, y0, lines, tf, lh, (255, 255, 255))
         return im
 
     if t == "photo":
