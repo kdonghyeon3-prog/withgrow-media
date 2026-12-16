@@ -175,8 +175,116 @@ def photo_card(s, cache):
     return im
 
 
-def render(s, cache):
+# ---------- 절제된 무드 (spec "mood": "quiet") ----------
+MOOD = "default"
+
+
+def qfont(name, size):
+    return ImageFont.truetype(os.path.join(FONT_DIR, name), size)
+
+
+def mute(im):
+    """절제된 톤: 채도 크게 빼고, 검정을 띄워 바랜 필름처럼, 아주 약간 따뜻하게."""
+    a = np.asarray(im, np.float32)
+    g = a.mean(axis=2, keepdims=True)
+    a = a * 0.62 + g * 0.38
+    a = a * 0.86 + 20
+    a = a * np.array([1.02, 1.0, 0.96])
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def spaced(d, xy, text, fnt, fill, track):
+    x, y = xy
+    for ch in text:
+        d.text((x, y), ch, font=fnt, fill=fill)
+        x += fnt.getlength(ch) + track
+
+
+def quiet_lines(base, x, y, lines, reg, bold, lh, color, uline):
+    """강조는 색 대신 굵기 + 아주 가는 밑줄로. 그림자는 옅게."""
+    sh = Image.new("L", base.size, 0)
+    sd = ImageDraw.Draw(sh)
+    yy = y
+    for ln in lines:
+        xx = x
+        for part, acc in rich_segments(ln):
+            f = bold if acc else reg
+            sd.text((xx, yy + 2), part, font=f, fill=120)
+            xx += f.getlength(part)
+        yy += lh
+    base.paste(Image.new("RGB", base.size, (0, 0, 0)), (0, 0), sh.filter(ImageFilter.GaussianBlur(10)))
+    d = ImageDraw.Draw(base)
+    for ln in lines:
+        xx = x
+        for part, acc in rich_segments(ln):
+            f = bold if acc else reg
+            d.text((xx, y), part, font=f, fill=color)
+            w = f.getlength(part)
+            if acc and uline:
+                d.line([(xx + 2, y + lh * 0.86), (xx + w - 2, y + lh * 0.86)], fill=(232, 220, 196), width=2)
+            xx += w
+        y += lh
+    return y
+
+
+def quiet_card(s, cache, idx):
+    m, top, bottom = 72, 72, 150
+    pw, ph = W - 2 * m, H - top - bottom
+    im = paper(s.get("seed", 3))
+    photo = mute(phone_look(cover_crop(load_photo(s["photo"], cache), pw, ph, s.get("focus_y", 0.5)), s.get("seed", 3)))
+    size = s.get("qsize", 76)
+    reg, bold, tlh = qfont("GowunBatang-Regular.ttf", size), qfont("GowunBatang-Bold.ttf", size), int(size * 1.32)
+    bf, blh = qfont("Pretendard-Medium.otf", 40), 64
+    title = s["title"].split("\n")
+    body = s.get("body", "").split("\n") if s.get("body") else []
+    text_h = tlh * len(title) + (40 + blh * len(body) if body else 0)
+    y0 = ph - 84 - text_h
+    start = max(0, y0 - 340)
+    g = Image.new("L", (1, ph), 0)
+    for y in range(start, ph):
+        v = min(1.0, (y - start) / max(1, ph - start) * 1.35)
+        g.putpixel((0, y), int(255 * 0.8 * v ** 1.3))
+    photo = Image.composite(Image.new("RGB", (pw, ph), (16, 15, 14)), photo, g.resize((pw, ph)))
+    d = ImageDraw.Draw(photo)
+    spaced(d, (60, 56), f"{idx:02d}", qfont("Pretendard-Medium.otf", 24), (235, 233, 228), 4)
+    y = quiet_lines(photo, 60, y0, [t.replace("{", "").replace("}", "") if False else t for t in title], reg, bold, tlh, (250, 248, 244), True)
+    if body:
+        d = ImageDraw.Draw(photo)
+        y += 40
+        for ln in body:
+            d.text((60, y), ln.replace("{", "").replace("}", ""), font=bf, fill=(222, 220, 214))
+            y += blh
+    im.paste(photo, (m, top))
+    d = ImageDraw.Draw(im)
+    spaced(d, (m, H - 98), "WITHGROW", qfont("Pretendard-Medium.otf", 22), (150, 146, 138), 6)
+    d.text((W - m, H - 98), "어제보다 1% 더 나은 오늘", font=qfont("Pretendard-Medium.otf", 22), fill=(150, 146, 138), anchor="ra")
+    return im
+
+
+def quiet_cover(s, cache):
+    im = mute(phone_look(cover_crop(load_photo(s["photo"], cache), W, H, s.get("focus_y", 0.5))))
+    g = Image.new("L", (1, H))
+    for y in range(H):
+        v = max(0.0, (y / H - 0.35) / 0.65)
+        g.putpixel((0, y), int(255 * min(0.82, v ** 1.25)))
+    im = Image.composite(Image.new("RGB", (W, H), (16, 15, 14)), im, g.resize((W, H)))
+    size = s.get("qsize", 96)
+    reg, bold, lh = qfont("GowunBatang-Regular.ttf", size), qfont("GowunBatang-Bold.ttf", size), int(size * 1.3)
+    lines = s["title"].split("\n")
+    y0 = H - 150 - lh * len(lines)
+    d = ImageDraw.Draw(im)
+    spaced(d, (90, y0 - 110), s.get("sub", ""), qfont("Pretendard-Medium.otf", 28), (228, 226, 220), 3)
+    d.line([(90, y0 - 52), (150, y0 - 52)], fill=(228, 226, 220), width=2)
+    quiet_lines(im, 90, y0, lines, reg, bold, lh, (252, 250, 246), True)
+    return im
+
+
+def render(s, cache, idx=1):
     t = s["type"]
+    if MOOD == "quiet" and t == "cover":
+        return quiet_cover(s, cache)
+    if MOOD == "quiet" and t == "photo":
+        return quiet_card(s, cache, idx)
     if t == "cover":
         im = phone_look(grade(cover_crop(load_photo(s["photo"], cache), W, H, s.get("focus_y", 0.5))))
         g = Image.new("L", (1, H))
@@ -224,10 +332,12 @@ def main():
     folder = sys.argv[1]
     spec = json.load(open(os.path.join(folder, "calm_spec.json")))
     FAMILY = spec.get("font", "Paperlogy")
+    global MOOD
+    MOOD = spec.get("mood", "default")
     cache = os.path.join(os.environ.get("TMPDIR", "/tmp"), "withgrow_photos")
     os.makedirs(cache, exist_ok=True)
     for i, s in enumerate(spec["slides"], 1):
-        render(s, cache).save(os.path.join(folder, f"01_{i:02d}.jpg"), quality=93)
+        render(s, cache, i).save(os.path.join(folder, f"01_{i:02d}.jpg"), quality=93)
     print("done", len(spec["slides"]))
 
 
