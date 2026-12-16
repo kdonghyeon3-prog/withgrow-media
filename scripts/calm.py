@@ -119,7 +119,7 @@ def photo_card(s, cache):
     d = ImageDraw.Draw(photo)
     x, y = 56, y0
     if s.get("label"):
-        d.text((x, y), s["label"], font=lab, fill=(150, 220, 175))
+        d.text((x, y), s["label"], font=lab, fill=(205, 205, 198))
         y += 60
     for ln in title:
         d.text((x, y), ln, font=tf, fill=(255, 255, 255))
