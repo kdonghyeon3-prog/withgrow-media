@@ -177,6 +177,8 @@ def photo_card(s, cache):
 
 # ---------- 절제된 무드 (spec "mood": "quiet") ----------
 MOOD = "default"
+# 절제된 무드 제목 글꼴: 가독성 좋은 고딕 (명조 원하면 GowunBatang-Regular/Bold.ttf)
+Q_REG, Q_BOLD = "Pretendard-Bold.otf", "Pretendard-Black.otf"
 
 
 def qfont(name, size):
@@ -232,9 +234,9 @@ def quiet_card(s, cache, idx):
     pw, ph = W - 2 * m, H - top - bottom
     im = paper(s.get("seed", 3))
     photo = mute(phone_look(cover_crop(load_photo(s["photo"], cache), pw, ph, s.get("focus_y", 0.5)), s.get("seed", 3)))
-    size = s.get("qsize", 76)
-    reg, bold, tlh = qfont("GowunBatang-Regular.ttf", size), qfont("GowunBatang-Bold.ttf", size), int(size * 1.32)
-    bf, blh = qfont("Pretendard-Medium.otf", 40), 64
+    size = s.get("qsize", 84)
+    reg, bold, tlh = qfont(Q_REG, size), qfont(Q_BOLD, size), int(size * 1.28)
+    bf, blh = qfont("Pretendard-Medium.otf", 46), 70
     title = s["title"].split("\n")
     body = s.get("body", "").split("\n") if s.get("body") else []
     text_h = tlh * len(title) + (40 + blh * len(body) if body else 0)
@@ -288,18 +290,18 @@ def quiet_footer(d, m=72):
 
 
 def quiet_text_block(s, size=72):
-    reg, bold = qfont("GowunBatang-Regular.ttf", size), qfont("GowunBatang-Bold.ttf", size)
-    bf = qfont("Pretendard-Medium.otf", 40)
+    reg, bold = qfont(Q_REG, size), qfont(Q_BOLD, size)
+    bf = qfont("Pretendard-Medium.otf", 46)
     title = s["title"].split("\n")
     body = [b.replace("{", "").replace("}", "") for b in s.get("body", "").split("\n")] if s.get("body") else []
-    return reg, bold, int(size * 1.32), bf, 64, title, body
+    return reg, bold, int(size * 1.28), bf, 70, title, body
 
 
 def quiet_layout(s, cache, idx):
     lay = s.get("layout", "photo")
     im = paper(s.get("seed", 3))
     d = ImageDraw.Draw(im)
-    reg, bold, tlh, bf, blh, title, body = quiet_text_block(s, s.get("qsize", 72))
+    reg, bold, tlh, bf, blh, title, body = quiet_text_block(s, s.get("qsize", 84))
     num = qfont("Pretendard-Medium.otf", 24)
     src = lambda w, h: mute(phone_look(cover_crop(load_photo(s["photo"], cache), w, h, s.get("focus_y", 0.5)), s.get("seed", 3)))
 
@@ -353,12 +355,12 @@ def quiet_cover(s, cache):
         v = max(0.0, (y / H - 0.35) / 0.65)
         g.putpixel((0, y), int(255 * min(0.82, v ** 1.25)))
     im = Image.composite(Image.new("RGB", (W, H), (16, 15, 14)), im, g.resize((W, H)))
-    size = s.get("qsize", 96)
-    reg, bold, lh = qfont("GowunBatang-Regular.ttf", size), qfont("GowunBatang-Bold.ttf", size), int(size * 1.3)
+    size = s.get("qsize", 104)
+    reg, bold, lh = qfont(Q_REG, size), qfont(Q_BOLD, size), int(size * 1.24)
     lines = s["title"].split("\n")
     y0 = H - 150 - lh * len(lines)
     d = ImageDraw.Draw(im)
-    spaced(d, (90, y0 - 110), s.get("sub", ""), qfont("Pretendard-Medium.otf", 28), (228, 226, 220), 3)
+    spaced(d, (90, y0 - 110), s.get("sub", ""), qfont("Pretendard-Medium.otf", 32), (228, 226, 220), 3)
     d.line([(90, y0 - 52), (150, y0 - 52)], fill=(228, 226, 220), width=2)
     quiet_lines(im, 90, y0, lines, reg, bold, lh, (252, 250, 246), True)
     return im
