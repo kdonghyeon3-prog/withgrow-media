@@ -31,6 +31,7 @@ FONT_DIR = os.path.join(ROOT, "assets", "fonts")
 
 
 FAMILY = "Pretendard"
+CLASSIC = False  # plan-v6(저번 "계획만 세우고 끝나는 사람들") 모양 그대로
 PAPERLOGY = {"Medium": "5Medium", "Bold": "7Bold", "ExtraBold": "8ExtraBold", "Black": "9Black"}
 
 
@@ -161,16 +162,36 @@ def stamp(im, text, cx, cy, radius, color, angle=-14, sub=None):
     im.alpha_composite(Image.fromarray(a.astype(np.uint8), "RGBA"), (int(cx - c), int(cy - c)))
 
 
+def _track(fnt):
+    """클래식: 큰 제목만 자간을 좁혀 꽉 찬 느낌."""
+    return -round(fnt.size * 0.035) if CLASSIC and fnt.size >= 56 else 0
+
+
+def tlen(d, t, fnt):
+    tr = _track(fnt)
+    return d.textlength(t, font=fnt) + tr * len(t) if tr else d.textlength(t, font=fnt)
+
+
+def ttext(d, x, y, t, fnt, fill):
+    tr = _track(fnt)
+    if not tr:
+        d.text((x, y), t, font=fnt, fill=fill)
+        return
+    for ch in t:
+        d.text((x, y), ch, font=fnt, fill=fill)
+        x += d.textlength(ch, font=fnt) + tr
+
+
 def draw_rich(d, x, y, text, fnt, line_h, color=WHITE, ul_h=10, max_w=W - 2 * M, accent=ORANGE, hl=None):
     seed = len(text)
     for line in text.split("\n"):
         cx = x
-        width = sum(d.textlength(t, font=fnt) for t, _ in parse(line))
+        width = sum(tlen(d, t, fnt) for t, _ in parse(line))
         if width > max_w:
             print(f"  ! 너무 김 ({int(width)}px > {max_w}px): {line}")
         toks = parse(line)
         for t, kind in toks:  # 형광펜은 글자 뒤에 먼저
-            w = d.textlength(t, font=fnt)
+            w = tlen(d, t, fnt)
             if kind == "hl":
                 bb = d.textbbox((cx, y), t, font=fnt)
                 mid = (bb[1] + bb[3]) / 2
@@ -178,9 +199,13 @@ def draw_rich(d, x, y, text, fnt, line_h, color=WHITE, ul_h=10, max_w=W - 2 * M,
             cx += w
         cx = x
         for t, kind in toks:
-            w = d.textlength(t, font=fnt)
-            d.text((cx, y), t, font=fnt, fill=accent if kind == "acc" else color)
-            if kind == "ul":
+            w = tlen(d, t, fnt)
+            if kind == "ul" and CLASSIC:  # 반듯하고 두꺼운 막대 밑줄 (글자 아래쪽에 살짝 걸치게)
+                bb = d.textbbox((cx, y), t, font=fnt)
+                th = max(6, round(fnt.size * 0.085))
+                d.rectangle([cx, bb[3] + 4, cx + w, bb[3] + 4 + th], fill=accent)
+            ttext(d, cx, y, t, fnt, accent if kind == "acc" else color)
+            if kind == "ul" and not CLASSIC:
                 bb = d.textbbox((cx, y), t, font=fnt)
                 hand_line(d, cx, cx + w, bb[3] + 10, accent, ul_h, seed)
             cx += w
@@ -208,7 +233,7 @@ ORANGE_DARK = (214, 98, 40)  # 밝은 배경 위 주황 글자(가독성)
 
 def theme_colors(theme):
     if theme == "dark":
-        return dict(fg=WHITE, sub=GRAY, body=(225, 225, 225), accent=ORANGE, box=(62, 62, 64), hl=ORANGE_DARK)
+        return dict(fg=WHITE, sub=GRAY, body=(200, 200, 200) if CLASSIC else (225, 225, 225), accent=ORANGE, box=(62, 62, 64), hl=ORANGE_DARK)
     return dict(fg=INK, sub=INK2, body=(55, 54, 52), accent=ORANGE_DARK, box=(228, 222, 211), hl=ORANGE)
 
 
@@ -285,6 +310,9 @@ def body_block(d, y, slide, c):
     y = rich(d, M, y + 70, slide["title"], tf, int(tf.size * 1.25), c)
     if slide.get("body"):
         y = rich(d, M, y + 54, slide["body"], *BODY, c, color=c["body"])
+    if slide.get("cta"):  # 마지막 장 큰 주황 질문 (plan-v6)
+        cf = font("ExtraBold", slide.get("cta_size", 56))
+        y = rich(d, M, y + 60, slide["cta"], cf, int(cf.size * 1.32), c, color=c["accent"])
     return y
 
 
@@ -346,14 +374,19 @@ def render(slide, i, n, series, photo):
     im = base_image(slide, photo).convert("RGBA")
     d = ImageDraw.Draw(im, "RGBA")
     small = font("Medium", 30)
-    sprout(d, M - 2, 74, c["accent"], 0.95)
-    spaced(d, (M + 38, 78), "WITHGROW", small, c["sub"], 6)
+    if CLASSIC:
+        small = font("Medium", 26)
+        spaced(d, (M, 80), "WITHGROW", small, (170, 170, 170), 6)
+    else:
+        sprout(d, M - 2, 74, c["accent"], 0.95)
+        spaced(d, (M + 38, 78), "WITHGROW", small, c["sub"], 6)
     top_right = series if i == 1 else f"{i:02d} / {n:02d}"
-    spaced(d, (W - M, 78), top_right, small, c["sub"], 5, anchor_right=True)
-    d.text((M, 1250), "@withgrow__", font=small, fill=c["sub"])
+    sub_col = (170, 170, 170) if CLASSIC else c["sub"]
+    spaced(d, (W - M, 80 if CLASSIC else 78), top_right, small, sub_col, 5, anchor_right=True)
+    d.text((M, 1250), "@withgrow__", font=small, fill=sub_col)
     br = "SWIPE →" if i == 1 else ("저장하고 공유하기" if i == n else "")
     if br:
-        spaced(d, (W - M, 1250), br, small, c["sub"], 3, anchor_right=True)
+        spaced(d, (W - M, 1250), br, small, sub_col, 3, anchor_right=True)
     if slide.get("source"):
         sf = font("Medium", 24)
         d.text((W - M - d.textlength(slide["source"], font=sf), 1196), slide["source"], font=sf, fill=c["sub"])
@@ -390,7 +423,10 @@ def main():
     spec = json.load(open(os.path.join(folder, "carousel_spec.json"), encoding="utf-8"))
     cache = os.path.join(os.environ.get("TMPDIR", "/tmp"), "withgrow_photos")
     os.makedirs(cache, exist_ok=True)
-    global ORANGE, ORANGE_DARK, FAMILY, BODY
+    global ORANGE, ORANGE_DARK, FAMILY, BODY, CLASSIC
+    if spec.get("style") == "classic":
+        CLASSIC = True
+        BODY = (font("Medium", 36), 62)
     if spec.get("font") == "Paperlogy":
         FAMILY = "Paperlogy"
         BODY = (font("Medium", 44), 72)
