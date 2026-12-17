@@ -1,6 +1,6 @@
 """Publish a carousel folder to Instagram via the Instagram API (Unified login, system user token).
 
-Usage: python3 -I scripts/publish.py <folder> [--dry-run]
+Usage: python3 -I scripts/publish.py <folder> [--dry-run] [--reel]
   <folder> holds NN_NN.jpg images (2-20, sorted) and caption.txt.
 Images must already be pushed to the PUBLIC repo kdonghyeon3-prog/withgrow-media
 on the branch in IG_REF (default: the current git branch).
@@ -46,6 +46,8 @@ def wait_ready(cid):
 def main():
     folder = sys.argv[1].rstrip("/")
     dry = "--dry-run" in sys.argv
+    if "--reel" in sys.argv:
+        return reel(folder, dry)
     imgs = sorted(glob.glob(os.path.join(folder, "*.jpg")))
     caption = open(os.path.join(folder, "caption.txt"), encoding="utf-8").read().strip()
     rel = os.path.basename(folder)
@@ -83,6 +85,33 @@ def main():
     os.makedirs("posts", exist_ok=True)
     with open("posts/log.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps({"folder": rel, "media_id": pub["id"], "permalink": link, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, ensure_ascii=False) + "\n")
+
+def reel(folder, dry):
+    """--reel: <folder>/reel.mp4 + reel_caption.txt 를 릴스로 게시 (음악 없음)."""
+    rel = os.path.basename(folder)
+    url = RAW + rel + "/reel.mp4"
+    cap = open(os.path.join(folder, "reel_caption.txt"), encoding="utf-8").read().strip()
+    accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"})["data"]
+    uid = next(a for a in accts if a.get("username") == "withgrow__")["id"]
+    with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
+        assert r.status == 200, url
+    print("account:", uid, "| video URL OK:", url)
+    if dry:
+        print("dry run: stop before creating container"); return
+    c = call("POST", f"{uid}/media", {"media_type": "REELS", "video_url": url, "caption": cap, "share_to_feed": "true"})
+    for _ in range(60):
+        s = call("GET", c["id"], {"fields": "status_code,status"})
+        if s.get("status_code") == "FINISHED":
+            break
+        if s.get("status_code") in ("ERROR", "EXPIRED"):
+            sys.exit(f"reel container failed: {s}")
+        time.sleep(5)
+    pub = call("POST", f"{uid}/media_publish", {"creation_id": c["id"]})
+    link = call("GET", pub["id"], {"fields": "permalink"}).get("permalink")
+    print("PUBLISHED REEL", pub["id"], link)
+    with open("posts/log.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"folder": rel, "type": "reel", "media_id": pub["id"], "permalink": link, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, ensure_ascii=False) + "\n")
+
 
 if __name__ == "__main__":
     main()

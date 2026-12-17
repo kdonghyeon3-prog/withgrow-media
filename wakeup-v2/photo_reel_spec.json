@@ -1,0 +1,12 @@
+{
+  "accent": "#F0894A",
+  "top": "어제보다 1% 더 나은 오늘 · 기상 편",
+  "scenes": [
+    {"text": "알람 5개 맞춰도\n[못 일어나던] 사람", "photo": "https://images.pexels.com/photos/7622520/pexels-photo-7622520.jpeg?auto=compress&w=1400", "sec": 2.3, "dark": 0.55, "size": 100},
+    {"text": "문제는 아침이 아니라\n[전날 밤]이었어요", "photo": "https://images.pexels.com/photos/6943446/pexels-photo-6943446.jpeg?auto=compress&w=1400", "sec": 2.5, "dark": 0.7},
+    {"text": "1. 폰은\n[거실에서] 충전", "photo": "https://images.pexels.com/photos/4195335/pexels-photo-4195335.jpeg?auto=compress&w=1400", "sec": 2.3, "dark": 0.6},
+    {"text": "2. 알람은\n[딱 1개]", "photo": "https://images.pexels.com/photos/18542702/pexels-photo-18542702.jpeg?auto=compress&w=1400", "sec": 2.3, "dark": 0.5},
+    {"text": "3. 하루\n[10분씩만] 일찍", "photo": "https://images.pexels.com/photos/8353689/pexels-photo-8353689.jpeg?auto=compress&w=1400", "sec": 2.3, "dark": 0.55},
+    {"text": "내일 몇 시에\n일어날 거예요?\n[댓글로 알려 주세요]", "photo": "https://images.pexels.com/photos/5628406/pexels-photo-5628406.jpeg?auto=compress&w=1400", "sec": 3.2, "dark": 0.6, "size": 88}
+  ]
+}
