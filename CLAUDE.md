@@ -114,8 +114,8 @@ WithGrow(@withgrow__)는 자기계발·성장 SNS 브랜드입니다. 지금은 
 - `plan-v6/` 같은 폴더 하나가 게시물 하나입니다. `NN_NN.jpg` 이미지들과 `caption.txt`가 들어갑니다.
 - 새 게시물은 `<주제>-v<번호>/` 형식으로 폴더를 만듭니다.
 - 게시: `python3 -I scripts/publish.py <폴더> [--dry-run]`
-  - 인스타그램 API는 **공개 URL**로 이미지를 가져갑니다. 스크립트는 `main` 브랜치의
-    raw.githubusercontent.com 주소를 쓰므로, 이미지가 `main`에 올라간 뒤에만 게시가 됩니다.
+  - 인스타그램 API는 **공개 URL**로 이미지를 가져갑니다. 스크립트는 현재 git 브랜치(또는 `IG_REF`)의
+    raw.githubusercontent.com 주소를 쓰므로, 이미지가 그 브랜치에 push된 뒤에만 게시가 됩니다.
   - 액세스 토큰은 환경의 네트워크 시크릿으로 주입됩니다. 토큰을 코드나 파일에 적지 않습니다.
   - 실제 게시 전에 반드시 `--dry-run`으로 이미지 URL을 확인하고, 사용자 확인을 받은 뒤 게시합니다.
 - 게시 기록은 `posts/log.jsonl`에 쌓입니다.
@@ -168,7 +168,7 @@ WithGrow(@withgrow__)는 자기계발·성장 SNS 브랜드입니다. 지금은 
 - 캐러셀 점검 기준: 표지 훅은 구체적 숫자 포함, 표지 글씨는 피드에서 안 잘리게 가운데, 실천법은 본문과 이어지게, 마지막 장 요청은 하나만.
 
 **인스타 연결 상태**
-- **현재: 직접 업로드** (2026-12 Meta 앱 설정 문제로 API 토큰 발급 보류). Claude는 사진 + 복사용 캡션 + 첫 댓글 문구를 한 번에 보내고, H님이 폰에서 올립니다.
+- **현재 (2026-12-17): API 연결 완료.** Meta 앱 `api` + 비즈니스 포트폴리오 Withgrow + 시스템 사용자 `withgrow_bot`(만료 없는 토큰, graph.facebook.com 네트워크 시크릿). 인스타 계정 ID 17841451866621881. 게시: `publish.py`(브랜치 raw URL 사용, main 불필요, first_comment.txt 자동 댓글). 권한: basic·content_publish·manage_comments·manage_contents·manage_insights·manage_messages. 게시 전 dry-run + H님 확인은 그대로.
 - 계정 @withgrow__ 크리에이터 전환 완료. 인스타 로그인 방식이라 페이스북 페이지 연결은 필요 없음.
 - 남은 일: (1) 이 저장소를 공개로 전환(이미지 공개 주소용), (2) Meta 개발자 앱에서 토큰 발급 → 환경의 Network secrets(graph.instagram.com)에 저장. 토큰은 절대 채팅에 붙여넣지 않음.
 - 자동 답글: 장기적으로 API로 직접 구현. 빠른 대안은 ManyChat(Meta 공식 파트너).
