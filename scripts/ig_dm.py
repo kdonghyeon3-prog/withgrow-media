@@ -19,7 +19,7 @@ from ig_comments import call, account_id, comments, ME  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "posts" / "dm_log.jsonl"
 PDF_URL = ("https://raw.githubusercontent.com/kdonghyeon3-prog/withgrow-media/claude/cool-albattani-nm9n67/"
-           + urllib.parse.quote("products/7day-guide/WithGrow_7일_행동가이드.pdf"))
+           + "products/7day-guide/withgrow-7day-guide.pdf")
 
 
 def sent_ids():
