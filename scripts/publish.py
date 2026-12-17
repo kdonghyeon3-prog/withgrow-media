@@ -109,6 +109,10 @@ def reel(folder, dry):
     pub = call("POST", f"{uid}/media_publish", {"creation_id": c["id"]})
     link = call("GET", pub["id"], {"fields": "permalink"}).get("permalink")
     print("PUBLISHED REEL", pub["id"], link)
+    fc = os.path.join(folder, "first_comment.txt")
+    if os.path.exists(fc) and open(fc, encoding="utf-8").read().strip():
+        c = call("POST", f"{pub['id']}/comments", {"message": open(fc, encoding="utf-8").read().strip()})
+        print("first comment:", c.get("id"))
     with open("posts/log.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps({"folder": rel, "type": "reel", "media_id": pub["id"], "permalink": link, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, ensure_ascii=False) + "\n")
 

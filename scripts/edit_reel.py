@@ -24,6 +24,12 @@ edit_spec.json 예:
   "min_silence": 0.35    # 이 길이 이상 조용하면 자름
 }
 자막 타이밍: 말 덩어리 수 == 대본 줄 수면 1:1로 맞추고, 아니면 글자 수 비율로 나눔.
+
+목소리 따로 + 작업 영상 모드 (H님 기본 흐름):
+  "voice": "voice.m4a",                 # 녹음 파일 (말 없는 틈 자동 컷)
+  "footage": ["a.mp4", "b.mp4", ...],   # 얼굴 가린 작업 영상들 (소리는 안 씀)
+  "shots": {"0": "a.mp4@12.5"}          # (선택) 줄 번호 -> 영상@시작초. 없으면 영상을 돌아가며 자동 배치
+  clips 대신 voice+footage 를 쓰면 이 모드.
 """
 import json
 import os
@@ -131,6 +137,55 @@ def cut(full, segs, tmp):
     run(["ffmpeg", "-y", "-i", full, "-filter_complex", ";".join(f), "-map", "[v]", "-map", "[a]",
          "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-c:a", "aac", "-b:a", "192k", out])
     return out
+
+
+def voiceover(folder, spec, lines, tmp):
+    wav = os.path.join(tmp, "voice.wav")
+    run(["ffmpeg", "-y", "-i", os.path.join(folder, spec["voice"]), "-vn", "-ac", "1", "-ar", "48000", wav])
+    segs = speech_segments(wav, spec.get("silence_db", -35), spec.get("min_silence", 0.35))
+    print(f"녹음 {duration(wav):.1f}초 -> 말 덩어리 {len(segs)}개")
+    for i, (a, b) in enumerate(segs):
+        print(f"  [{i}] {a:6.2f} ~ {b:6.2f}  ({b - a:.1f}초)" + ("  <- 지움" if i in spec.get("drop", []) else ""))
+    segs = [x for i, x in enumerate(segs) if i not in spec.get("drop", [])]
+    if not segs:
+        sys.exit("말소리를 못 찾았습니다. silence_db를 낮춰 보세요(예: -40).")
+    f, labels = [], ""
+    for i, (a, b) in enumerate(segs):
+        d = b - a
+        f.append(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,"
+                 f"afade=t=in:d=0.02,afade=t=out:st={max(0, d - 0.03):.3f}:d=0.03[a{i}]")
+        labels += f"[a{i}]"
+    f.append(f"{labels}concat=n={len(segs)}:v=0:a=1[a]")
+    cut_wav = os.path.join(tmp, "cut.wav")
+    run(["ffmpeg", "-y", "-i", wav, "-filter_complex", ";".join(f), "-map", "[a]", cut_wav])
+    times, how = timings(lines, segs)
+    clips = [os.path.join(folder, c) for c in spec["footage"]]
+    lens = [duration(c) for c in clips]
+    cursor = [min(2.0, l * 0.1) for l in lens]   # 시작 흔들림 건너뛰기
+    shots = {int(k): v for k, v in spec.get("shots", {}).items()}
+    parts = []
+    for i, (a, b) in enumerate(times):
+        d = b - a
+        if i in shots:
+            name, _, at = shots[i].partition("@")
+            k, start = spec["footage"].index(name), float(at or 0)
+        else:
+            k = i % len(clips)
+            start = cursor[k] if cursor[k] + d <= lens[k] else 0.0
+            cursor[k] = start + d + 0.5
+        out = os.path.join(tmp, f"p{i}.mp4")
+        run(["ffmpeg", "-y", "-ss", f"{start:.3f}", "-i", clips[k], "-t", f"{d:.3f}", "-an",
+             "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1",
+             "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", out])
+        parts.append(out)
+    lst = os.path.join(tmp, "vlist.txt")
+    open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+    base = os.path.join(tmp, "base.mp4")
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", base])
+    cut_path = os.path.join(tmp, "cut.mp4")
+    run(["ffmpeg", "-y", "-i", base, "-i", cut_wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+         "-c:a", "aac", "-b:a", "192k", "-shortest", cut_path])
+    return cut_path, times, how
 
 
 # ---------- 3. 자막 타이밍 ----------
@@ -250,22 +305,29 @@ def cover(im):
 
 # ---------- 5. 렌더 ----------
 def render(folder, spec):
-    clips = [os.path.join(folder, c) for c in spec["clips"]]
     accent = hexrgb(spec.get("accent", "#5CC98E"))
     lines = spec["lines"]
     tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR"))
-    full = normalize(clips, tmp)
-    segs = speech_segments(full, spec.get("silence_db", -35), spec.get("min_silence", 0.35))
-    print(f"원본 {duration(full):.1f}초 -> 말 덩어리 {len(segs)}개")
-    for i, (s, e) in enumerate(segs):
-        print(f"  [{i}] {s:6.2f} ~ {e:6.2f}  ({e - s:.1f}초)" + ("  <- 지움" if i in spec.get("drop", []) else ""))
-    segs = [s for i, s in enumerate(segs) if i not in spec.get("drop", [])]
-    if not segs:
-        sys.exit("말소리를 못 찾았습니다. silence_db를 낮춰 보세요(예: -40).")
-    cut_path = cut(full, segs, tmp)
-    total = duration(cut_path)
-    times, how = timings(lines, segs)
-    print(f"편집 후 {total:.1f}초, 자막 {len(lines)}줄 ({how})")
+    if "voice" in spec:
+        cut_path, times, how = voiceover(folder, spec, lines, tmp)
+        total = duration(cut_path)
+        print(f"편집 후 {total:.1f}초, 자막 {len(lines)}줄 ({how})")
+    else:
+        cut_path, times, how = None, None, None
+    clips = [os.path.join(folder, c) for c in spec.get("clips", [])]
+    full = normalize(clips, tmp) if cut_path is None else None
+    if cut_path is None:
+        segs = speech_segments(full, spec.get("silence_db", -35), spec.get("min_silence", 0.35))
+        print(f"원본 {duration(full):.1f}초 -> 말 덩어리 {len(segs)}개")
+        for i, (s, e) in enumerate(segs):
+            print(f"  [{i}] {s:6.2f} ~ {e:6.2f}  ({e - s:.1f}초)" + ("  <- 지움" if i in spec.get("drop", []) else ""))
+        segs = [s for i, s in enumerate(segs) if i not in spec.get("drop", [])]
+        if not segs:
+            sys.exit("말소리를 못 찾았습니다. silence_db를 낮춰 보세요(예: -40).")
+        cut_path = cut(full, segs, tmp)
+        total = duration(cut_path)
+        times, how = timings(lines, segs)
+        print(f"편집 후 {total:.1f}초, 자막 {len(lines)}줄 ({how})")
 
     cache = os.path.join(os.environ.get("TMPDIR", "/tmp"), "withgrow_photos")
     os.makedirs(cache, exist_ok=True)
