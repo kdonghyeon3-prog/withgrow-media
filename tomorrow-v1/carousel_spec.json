@@ -1,0 +1,99 @@
+{
+  "series": "계획 편",
+  "accent": {
+    "dark": "#7A9BFF",
+    "light": "#2F52D9"
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/5717409/pexels-photo-5717409.jpeg?auto=compress&w=1400",
+      "dark": 0.74,
+      "size": 100,
+      "sub": "어제보다 1% 더 나은 오늘",
+      "title": "'내일부터'는\n[평생 안 와요]"
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/6940357/pexels-photo-6940357.jpeg?auto=compress&w=1400",
+      "dark": 0.68,
+      "label": "예전의 나",
+      "title": "매일 밤\n[새 계획]을 세웠어요",
+      "body": "운동, 독서, 영어.\n누워서 다짐하면 {벌써 바뀐 기분}이었죠.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/31373204/pexels-photo-31373204.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "그런데",
+      "title": "아침이 되면\n[또 내일부터]",
+      "body": "그렇게 '내일'만\n{몇 년을} 미뤘어요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/14386896/pexels-photo-14386896.jpeg?auto=compress&w=1400",
+      "dark": 0.68,
+      "label": "알고 보니",
+      "title": "다짐만 해도\n[한 것 같은 기분]",
+      "body": "그 기분에 만족하고\n{정작 시작은} 안 했어요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/6940873/pexels-photo-6940873.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "바꾼 것 1",
+      "title": "'내일부터' 대신\n[오늘 한 줄]",
+      "body": "폰 메모에 딱 한 줄.\n{'오늘 9시, 방에서, 스쿼트 20개'}",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/8381746/pexels-photo-8381746.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "바꾼 것 2",
+      "title": "[언제·어디서]까지\n정하기",
+      "body": "'운동하기'는 안 하게 돼요.\n{'9시, 방에서'}가 붙으면 해요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/12699966/pexels-photo-12699966.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "바꾼 것 3",
+      "title": "작게,\n[오늘 안에]",
+      "body": "큰 계획은 내일로 밀려요.\n{오늘 끝낼 크기}로 줄였어요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/30349301/pexels-photo-30349301.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "지금의 나",
+      "title": "계획은 줄었는데\n[한 건 늘었어요]",
+      "body": "예전엔 열 개 세우고 0개.\n지금은 {하나 세우고 하나.}",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/28107308/pexels-photo-28107308.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "마지막으로",
+      "title": "오늘 할 [한 줄]을\n적어 보세요",
+      "y": 330,
+      "cta": "오늘 할 한 줄,\n댓글로 남겨 주세요."
+    }
+  ],
+  "style": "classic"
+}

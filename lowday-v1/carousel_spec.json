@@ -1,0 +1,89 @@
+{
+  "series": "마음 편",
+  "accent": {
+    "dark": "#7A9BFF",
+    "light": "#2F52D9"
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/4546117/pexels-photo-4546117.jpeg?auto=compress&w=1400",
+      "dark": 0.74,
+      "size": 100,
+      "sub": "어제보다 1% 더 나은 오늘",
+      "title": "아무것도 하기 싫은 날,\n[이것만] 하세요"
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/9911439/pexels-photo-9911439.jpeg?auto=compress&w=1400",
+      "dark": 0.68,
+      "label": "그런 날",
+      "title": "침대에서\n[천장만] 보는 날",
+      "body": "해야 할 건 많은데\n{몸이 안 움직이는} 날 있잖아요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/31970783/pexels-photo-31970783.jpeg?auto=compress&w=1400",
+      "dark": 0.68,
+      "label": "예전의 나",
+      "title": "'정신 차리자'며\n[저를 몰아붙였어요]",
+      "body": "그럴수록 더 하기 싫어지고\n{하루가 통째로} 날아갔어요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/5628406/pexels-photo-5628406.jpeg?auto=compress&w=1400",
+      "dark": 0.68,
+      "label": "알고 보니",
+      "title": "그런 날엔\n[목표가 너무 컸어요]",
+      "body": "평소 기준 그대로니까\n{시작조차 못 했던} 거예요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/31544499/pexels-photo-31544499.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "바꾼 것",
+      "title": "그날은\n[딱 하나만]",
+      "body": "물 한 잔 마시고 창문 열기.\n{이것만 해도 성공}이에요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/31373204/pexels-photo-31373204.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "그다음",
+      "title": "하나 하면\n[가끔 하나 더]",
+      "body": "창문 열면 바람이 들어오고\n{가끔은 한 개 더} 하게 돼요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/28107308/pexels-photo-28107308.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "그래도",
+      "title": "안 해도\n[괜찮은 날]도 있어요",
+      "body": "그런 날을 무사히 넘기는 것도\n{1%예요.}",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/7014297/pexels-photo-7014297.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "마지막으로",
+      "title": "오늘 당신의\n[딱 하나]는요?",
+      "y": 330,
+      "cta": "오늘의 딱 하나,\n댓글로 알려 주세요."
+    }
+  ],
+  "style": "classic"
+}
