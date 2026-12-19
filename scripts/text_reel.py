@@ -17,7 +17,7 @@ Reads <folder>/text_reel.json:
   "brand_sub": ""          # optional small line under the handle (default none)
 }
 Sizes are fitted automatically: the text block is as large as fits inside
-x 90..990 and y 340..1540 (above the caption overlay), centered vertically.
+x 90..990 and y 430..1600 (above the caption overlay), centered vertically.
 Font: Paperlogy (thin body, semibold title). Writes reel.mp4 (1080x1920, 30fps,
 music: assets/music/gymnopedie.wav at 0.25 volume, "music": false for silence) and text_sheet.jpg.
 """
@@ -38,7 +38,7 @@ F_BODY = str(F / "Paperlogy-3Light.ttf")
 F_STRONG = str(F / "Paperlogy-6SemiBold.ttf")   # *label* and last line
 WHITE, GREY = (246, 246, 246), (200, 200, 200)
 RED, YEL = (255, 84, 84), (255, 214, 10)
-X0, X1, TOP, BOTTOM = 90, 990, 340, 1540
+X0, X1, TOP, BOTTOM = 90, 990, 430, 1600
 
 
 def runs(line):
@@ -70,7 +70,7 @@ def draw_line(d, x, y, line, font, strong, base, alpha=1.0):
 def brand(im, sub=""):
     """Post-like header: avatar circle + handle, above the safe box."""
     d = ImageDraw.Draw(im)
-    av, x, y = 84, X0, 200
+    av, x, y = 84, X0, 300
     p = ROOT / "assets/avatar.jpg"
     if p.exists():
         a = ImageOps.fit(Image.open(p).convert("RGB"), (av, av))
