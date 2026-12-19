@@ -98,7 +98,9 @@ def reel(folder, dry):
     print("account:", uid, "| video URL OK:", url)
     if dry:
         print("dry run: stop before creating container"); return
-    c = call("POST", f"{uid}/media", {"media_type": "REELS", "video_url": url, "caption": cap, "share_to_feed": "true"})
+    c = call("POST", f"{uid}/media", {"media_type": "REELS", "video_url": url, "caption": cap,
+                                       # H 2026-12-19: reels stay off the profile grid (Reels tab only); --grid to show
+                                       "share_to_feed": "true" if "--grid" in sys.argv else "false"})
     for _ in range(60):
         s = call("GET", c["id"], {"fields": "status_code,status"})
         if s.get("status_code") == "FINISHED":
