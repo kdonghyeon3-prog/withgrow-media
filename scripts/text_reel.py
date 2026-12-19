@@ -10,7 +10,7 @@ Reads <folder>/text_reel.json:
   "per_block": 2.2, "hold": 3.0   # only when static is false (lines appear one by one)
 }
 Sizes are fitted automatically: the text block is as large as fits inside
-x 90..990 and y 250..1450 (above the caption overlay), centered vertically.
+x 90..990 and y 340..1540 (above the caption overlay), centered vertically.
 Font: Paperlogy (thin body, semibold title). Writes reel.mp4 (1080x1920, 30fps,
 silent track) and text_sheet.jpg.
 """
@@ -30,7 +30,7 @@ F_BODY = str(F / "Paperlogy-3Light.ttf")
 F_STRONG = str(F / "Paperlogy-6SemiBold.ttf")   # *label* and last line
 WHITE, GREY = (246, 246, 246), (200, 200, 200)
 RED, YEL = (255, 84, 84), (255, 214, 10)
-X0, X1, TOP, BOTTOM = 90, 990, 250, 1450
+X0, X1, TOP, BOTTOM = 90, 990, 340, 1540
 
 
 def runs(line):
