@@ -63,5 +63,51 @@ def main():
     print(p, f"{len(pcm) / SR:.1f}s")
 
 
+
+
+def solemn():
+    """Original slow, serious piece (no copyright: written here). D minor, ~50 bpm,
+    low octave bass, slow arpeggio, sparse melody, soft pad, long reverb.
+    Usage: python3 -I scripts/make_music.py solemn -> assets/music/solemn.wav"""
+    beat = 1.2
+    prog = [("D2", ["D3", "F3", "A3"]), ("A#1", ["D3", "F3", "A#3"]), ("F2", ["C3", "F3", "A3"]),
+            ("C2", ["C3", "E3", "G3"]), ("D2", ["D3", "F3", "A3"]), ("G1", ["D3", "G3", "A#3"]),
+            ("A#1", ["D3", "F3", "A#3"]), ("A1", ["C#3", "E3", "A3"])]
+    mel = ["A4", "F4", "D5", "C5", "C5", "A4", "G4", "E4", "F4", "A4", "A#4", "G4", "F4", "D4", "C#5", "C#5"]
+    total = int(SR * (len(prog) * 4 * beat + 5))
+    out = np.zeros(total)
+
+    def add(m, start, dur, amp, decay=0.6, att=0.03):
+        s = int(SR * start)
+        f = 440 * 2 ** ((m - 69) / 12)
+        t = np.arange(int(SR * (dur + 3))) / SR
+        env = np.minimum(1, t / att) * np.exp(-t * decay)
+        w = (np.sin(2 * np.pi * f * t) + 0.18 * np.sin(4 * np.pi * f * t) * np.exp(-t * 1.5)) * env * amp
+        out[s:s + len(w)] += w[:total - s]
+
+    for b, (bass, chord) in enumerate(prog):
+        t0 = b * 4 * beat
+        add(midi(bass), t0, 4 * beat, 0.55, decay=0.35)
+        add(midi(bass) + 12, t0, 4 * beat, 0.25, decay=0.4)
+        for k, n in enumerate(chord + [chord[1]]):          # slow arpeggio, one note per beat
+            add(midi(n), t0 + k * beat, beat, 0.16, decay=0.7)
+        for n in chord:                                      # soft pad under it
+            add(midi(n) + 12, t0, 4 * beat, 0.05, decay=0.15, att=1.2)
+        for h in range(2):                                   # melody: two half notes per bar
+            add(midi(mel[b * 2 + h]), t0 + h * 2 * beat, 2 * beat, 0.32, decay=0.45, att=0.06)
+    rev = np.zeros_like(out)
+    for d, g in [(0.05, 0.45), (0.083, 0.36), (0.121, 0.3), (0.177, 0.24), (0.251, 0.18), (0.353, 0.12), (0.49, 0.08)]:
+        k = int(SR * d)
+        rev[k:] += out[:-k] * g
+    out = out + rev
+    out = out / np.max(np.abs(out)) * 0.9
+    pcm = (out * 32767).astype(np.int16)
+    p = ROOT / "assets/music/solemn.wav"
+    with wave.open(str(p), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+    print(p, f"{len(pcm) / SR:.1f}s")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    solemn() if "solemn" in sys.argv else main()

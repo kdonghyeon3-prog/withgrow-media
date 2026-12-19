@@ -14,12 +14,16 @@ Reads <folder>/text_reel.json:
   "underline": true,       # thin underline under every body line
   "day": 3,                # series counter -> kicker "오늘의 1% · DAY 003" (unless kicker given)
   "brand": true,           # withgrow__ header (avatar + handle) at the top (default true)
-  "brand_sub": ""          # optional small line under the handle (default none)
+  "brand_sub": "",         # optional small line under the handle (default none)
+  "pages": [{"title": ..., "blocks": [...]}, ...],  # multi-page: pages shown one after another
+  "page_sec": 3.5          # seconds per page (multi-page), cross-fade between pages
 }
+Multi-page: each page inherits the other keys (kicker, underline...) and all pages
+use the same body size (the smallest that fits every page). "last_bold" applies per page.
 Sizes are fitted automatically: the text block is as large as fits inside
 x 90..990 and y 430..1600 (above the caption overlay), centered vertically.
 Font: Paperlogy (thin body, semibold title). Writes reel.mp4 (1080x1920, 30fps,
-music: assets/music/gymnopedie.wav at 0.25 volume, "music": false for silence) and text_sheet.jpg.
+music: assets/music/solemn.wav at 0.25 volume, "music": false for silence) and text_sheet.jpg.
 """
 import hashlib
 import json
@@ -112,7 +116,8 @@ def fit(spec):
             break
     else:
         raise SystemExit("text too long even at the smallest size: cut lines")
-    y = TOP + (BOTTOM - TOP - h) // 2
+    spec["_h"] = h
+    y = spec["_top"] if "_top" in spec else TOP + (BOTTOM - TOP - h) // 2
     items = []
     if spec.get("kicker"):
         fk = ImageFont.truetype(F_BODY, int(ts * 0.42))
@@ -130,6 +135,7 @@ def fit(spec):
             y += lh
         y += int(bs * 0.75)
     print(f"title {ts}px, body {bs}px, block {h}px")
+    spec["_bs"] = bs
     return items
 
 
@@ -179,20 +185,38 @@ def main():
     spec = json.loads((folder / "text_reel.json").read_text())
     if spec.get("day") and not spec.get("kicker"):
         spec["kicker"] = f"오늘의 1% · DAY {int(spec['day']):03d}"
-    items = fit(spec)
+    pages = spec.get("pages")
+    if pages:
+        subs = [{**{k: v for k, v in spec.items() if k != "pages"}, **pg} for pg in pages]
+        for sp in subs:
+            fit(sp)
+        mb = min(sp["_bs"] for sp in subs)
+        hs = []
+        for sp in subs:
+            sp["max_body"] = mb
+            fit(sp)
+            hs.append(sp["_h"])
+        top = TOP + (BOTTOM - TOP - max(hs)) // 2   # same top on every page: no jumping
+        page_items = [fit({**sp, "_top": top}) for sp in subs]
+        spec["static"] = True
+    else:
+        items = fit(spec)
     global BG
     BG = background(spec, folder)
     if spec.get("brand", True):
         brand(BG, spec.get("brand_sub", ""))
     static = spec.get("static", True)
-    if static:
+    if pages:
+        sec = spec.get("page_sec", 3.5)
+        total = sec * len(pages) + spec.get("hold", 1.0)
+    elif static:
         total = spec.get("duration", 9.0)
     else:
         total = 1.2 + len(spec["blocks"]) * spec.get("per_block", 2.2) + spec.get("hold", 3.0)
     out = folder / "reel.mp4"
-    music = ROOT / spec.get("music_file", "assets/music/gymnopedie.wav")
+    music = ROOT / spec.get("music_file", "assets/music/solemn.wav")
     if spec.get("music", True) and music.exists():
-        # public-domain Satie Gymnopedie No.1 (own synth rendering), quiet, fade out at the end
+        # original slow solemn piece (scripts/make_music.py solemn), quiet, fade out at the end
         vol = spec.get("music_volume", 0.25)
         audio = ["-stream_loop", "-1", "-i", str(music),
                  "-af", f"volume={vol},afade=t=in:d=0.4,afade=t=out:st={max(0, total - 1.2):.2f}:d=1.2,aformat=channel_layouts=stereo"]
@@ -202,6 +226,27 @@ def main():
                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", *audio, "-t", f"{total:.2f}", "-shortest",
                           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
                           "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
+    if pages:
+        frames = [render(it, 0, spec) for it in page_items]
+        xf = 0.5
+        for i in range(int(total * FPS)):
+            t = i / FPS
+            k = min(int(t // sec), len(frames) - 1)
+            into = t - k * sec
+            if k > 0 and into < xf:   # dip: old page fades to the bare background, then new page fades in
+                h = xf / 2
+                im = Image.blend(frames[k - 1], BG, into / h) if into < h else Image.blend(BG, frames[k], (into - h) / h)
+                p.stdin.write(im.tobytes())
+            else:
+                p.stdin.write(frames[k].tobytes())
+        p.stdin.close()
+        p.wait()
+        sheet = Image.new("RGB", (360 * len(frames), 640))
+        for k, f in enumerate(frames):
+            sheet.paste(f.resize((360, 640)), (360 * k, 0))
+        sheet.save(folder / "text_sheet.jpg", quality=88)
+        print(f"{out} {total:.1f}s, {len(frames)} pages")
+        return
     cache = render(items, 0, spec).tobytes() if static else None
     for i in range(int(total * FPS)):
         p.stdin.write(cache if static else render(items, i / FPS, spec).tobytes())
