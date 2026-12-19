@@ -8,5 +8,7 @@
  ],
  "per_block": 2.3,
  "hold": 3.0,
- "body_size": 52
+ "body_size": 52,
+ "static": true,
+ "duration": 9.0
 }

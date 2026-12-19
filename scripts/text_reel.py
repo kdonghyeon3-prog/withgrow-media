@@ -32,22 +32,27 @@ X0, TITLE_Y = 110, 330
 def runs(line):
     """Split '[a] b {c}' into (text, color) runs."""
     out = []
-    for m in re.finditer(r"\[([^\]]+)\]|\{([^}]+)\}|([^\[{]+)", line):
-        if m.group(1):
+    for m in re.finditer(r"\[([^\]]+)\]|\{([^}]+)\}|\*([^*]+)\*|([^\[{*]+)", line):
+        if m.group(3):
+            out.append((m.group(3), "B"))
+        elif m.group(1):
             out.append((m.group(1), RED))
         elif m.group(2):
             out.append((m.group(2), YEL))
         else:
-            out.append((m.group(3), None))
+            out.append((m.group(4), None))
     return out
 
 
 def draw_line(d, x, y, line, font, base, alpha=1.0):
     for text, col in runs(line):
+        f = font
+        if col == "B":
+            f, col = ImageFont.truetype(FB, font.size), WHITE
         c = col or base
         c = tuple(int(v * alpha) for v in c)
-        d.text((x, y), text, font=font, fill=c)
-        x += d.textlength(text, font=font)
+        d.text((x, y), text, font=f, fill=c)
+        x += d.textlength(text, font=f)
 
 
 def layout(spec):
@@ -71,6 +76,10 @@ def layout(spec):
         blocks.append(lines)
     if y > 1300:
         raise SystemExit(f"text too long: ends at y={y} (max 1300). Cut lines or shrink body_size.")
+    if spec.get("static"):  # center the whole text in the safe area
+        off = max(0, (300 + 1280) // 2 - (TITLE_Y + y) // 2)
+        items = [(a, b, c, yy + off) for a, b, c, yy in items]
+        blocks = [[(a, b, yy + off, l) for a, b, yy, l in bl] for bl in blocks]
     return items, blocks
 
 
@@ -78,12 +87,13 @@ def frame(bg, items, blocks, t, spec):
     im = bg.copy()
     d = ImageDraw.Draw(im)
     # title: quick fade + slight rise
-    a = min(1, t / 0.35)
+    static = spec.get("static", False)
+    a = 1 if static else min(1, t / 0.35)
     for _, ln, f, y in items:
         draw_line(d, X0, y + int((1 - a) * 24), ln, f, WHITE, a)
     t0, step = spec.get("title_time", 1.2), spec.get("per_block", 2.2)
     for bi, lines in enumerate(blocks):
-        bt = t - (t0 + bi * step)
+        bt = 99 if static else t - (t0 + bi * step)
         if bt <= 0:
             continue
         a = min(1, bt / 0.3)
@@ -109,8 +119,24 @@ def background(spec, folder, total):
 def main():
     folder = Path(sys.argv[1])
     spec = json.loads((folder / "text_reel.json").read_text())
-    items, blocks = layout(spec)
-    total = spec.get("title_time", 1.2) + len(blocks) * spec.get("per_block", 2.2) + spec.get("hold", 3.0)
+    while True:  # shrink body text until it fits the safe area
+        try:
+            items, blocks = layout(spec)
+            break
+        except SystemExit:
+            spec["body_size"] = spec.get("body_size", 54) - 2
+            if spec["body_size"] < 32:
+                raise
+    d = ImageDraw.Draw(Image.new("RGB", (W, H)))
+    for ln, f in [(x[1], x[2]) for x in items] + [(x[0], x[1]) for b in blocks for x in b]:
+        wid = d.textlength(re.sub(r"[\[\]{}*]", "", ln), font=f)
+        if X0 + wid > W - 60:
+            raise SystemExit(f"line too wide ({int(wid)}px): {ln}")
+    print("body_size", spec.get("body_size", 54))
+    if spec.get("static"):
+        total = spec.get("duration", 9.0)
+    else:
+        total = spec.get("title_time", 1.2) + len(blocks) * spec.get("per_block", 2.2) + spec.get("hold", 3.0)
     nf = int(total * FPS)
     vids = background(spec, folder, total)
     black = Image.new("RGB", (W, H), (0, 0, 0))
