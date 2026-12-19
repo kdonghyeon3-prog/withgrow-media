@@ -19,7 +19,7 @@ Reads <folder>/text_reel.json:
 Sizes are fitted automatically: the text block is as large as fits inside
 x 90..990 and y 340..1540 (above the caption overlay), centered vertically.
 Font: Paperlogy (thin body, semibold title). Writes reel.mp4 (1080x1920, 30fps,
-music: assets/music/prelude_c.wav at 0.4 volume, "music": false for silence) and text_sheet.jpg.
+music: assets/music/gymnopedie.wav at 0.25 volume, "music": false for silence) and text_sheet.jpg.
 """
 import hashlib
 import json
@@ -190,10 +190,10 @@ def main():
     else:
         total = 1.2 + len(spec["blocks"]) * spec.get("per_block", 2.2) + spec.get("hold", 3.0)
     out = folder / "reel.mp4"
-    music = ROOT / spec.get("music_file", "assets/music/prelude_c.wav")
+    music = ROOT / spec.get("music_file", "assets/music/gymnopedie.wav")
     if spec.get("music", True) and music.exists():
-        # public-domain Bach prelude (own synth rendering), quiet, fade out at the end
-        vol = spec.get("music_volume", 0.4)
+        # public-domain Satie Gymnopedie No.1 (own synth rendering), quiet, fade out at the end
+        vol = spec.get("music_volume", 0.25)
         audio = ["-stream_loop", "-1", "-i", str(music),
                  "-af", f"volume={vol},afade=t=in:d=0.4,afade=t=out:st={max(0, total - 1.2):.2f}:d=1.2,aformat=channel_layouts=stereo"]
     else:

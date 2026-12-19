@@ -1,8 +1,8 @@
-"""Background music for reels: our own synth rendering of J.S. Bach, Prelude in C major
-(BWV 846, Well-Tempered Clavier I) - the composition is public domain and this
-rendering is generated here, so there is no recording copyright.
+"""Background music for reels: our own soft synth rendering of Erik Satie,
+Gymnopedie No. 1 (1888, public domain - composer died 1925). Slow (Lent), calm,
+so the viewer can focus on the text. Generated here, so no recording copyright.
 
-Usage: python3 -I scripts/make_music.py   -> assets/music/prelude_c.wav (about 18 s, loops)
+Usage: python3 -I scripts/make_music.py   -> assets/music/gymnopedie.wav
 """
 import wave
 from pathlib import Path
@@ -11,43 +11,53 @@ import numpy as np
 
 SR = 44100
 ROOT = Path(__file__).resolve().parent.parent
-N = {"B3": 59, "C4": 60, "D4": 62, "E4": 64, "F#4": 66, "G4": 67, "A4": 69, "B4": 71,
-     "C5": 72, "D5": 74, "E5": 76, "F5": 77, "G5": 79, "A5": 81}
-BARS = [("C4 E4 G4 C5 E5"), ("C4 D4 A4 D5 F5"), ("B3 D4 G4 D5 F5"), ("C4 E4 G4 C5 E5"),
-        ("C4 E4 A4 E5 A5"), ("C4 D4 F#4 A4 D5"), ("B3 D4 G4 D5 G5"), ("B3 C4 E4 G4 C5")]
-STEP = 0.15  # one sixteenth
+BEAT = 0.95  # slow: about 63 bpm
 
 
-def tone(midi, dur):
-    f = 440 * 2 ** ((midi - 69) / 12)
+def midi(n):
+    names = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
+    return 12 * (int(n[-1]) + 1) + names[n[:-1]]
+
+
+def tone(m, dur, amp):
+    f = 440 * 2 ** ((m - 69) / 12)
     t = np.arange(int(SR * dur)) / SR
-    env = np.exp(-t * 2.2) * np.minimum(1, t / 0.004)
-    w = sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * k * 0.9) for k, a in [(1, 1), (2, 0.45), (3, 0.2), (4, 0.1)])
-    return w * env
+    env = np.minimum(1, t / 0.02) * np.exp(-t * 0.9)          # soft attack, long ring
+    w = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(4 * np.pi * f * t) * np.exp(-t * 2) + 0.08 * np.sin(6 * np.pi * f * t) * np.exp(-t * 3)
+    return w * env * amp
 
 
 def main():
-    total = int(SR * (len(BARS) * 16 * STEP + 2.5))
+    # left hand: bass on beat 1, chord on beat 2 (held), alternating two harmonies
+    lh = [("G2", ["B3", "D4", "F#4"]), ("D2", ["A3", "C#4", "F#4"])] * 6
+    # melody enters on bar 5 (beat, note, beats)
+    mel = [(4, 1, "F#5", 1), (4, 2, "A5", 1), (5, 0, "G5", 1), (5, 1, "F#5", 1), (5, 2, "C#5", 1),
+           (6, 0, "B4", 1), (6, 1, "C#5", 1), (6, 2, "D5", 1), (7, 0, "A4", 3), (8, 0, "F#4", 3),
+           (9, 0, "F#4", 3), (10, 0, "F#4", 3), (11, 0, "F#4", 3)]
+    bars = len(lh)
+    total = int(SR * (bars * 3 * BEAT + 4))
     out = np.zeros(total)
-    for b, bar in enumerate(BARS):
-        n = [N[x] for x in bar.split()]
-        t0 = b * 16 * STEP
-        for half in range(2):
-            base = t0 + half * 8 * STEP
-            # held bass notes (as in the score) + arpeggio
-            for idx, (note, start, dur) in enumerate([(n[0], 0, 8), (n[1], 1, 7)] + [(n[k], s, 1.6) for k, s in zip([2, 3, 4, 2, 3, 4], range(2, 8))]):
-                s = int(SR * (base + start * STEP))
-                w = tone(note, dur * STEP + 1.2) * (0.8 if idx < 2 else 0.6)
-                out[s:s + len(w)] += w[:total - s]
-    # small room reverb
+
+    def add(m, start, dur, amp):
+        s = int(SR * start)
+        w = tone(m, dur + 2.5, amp)
+        out[s:s + len(w)] += w[:total - s]
+
+    for b, (bass, chord) in enumerate(lh):
+        t0 = b * 3 * BEAT
+        add(midi(bass), t0, 3 * BEAT, 0.5)
+        for n in chord:
+            add(midi(n), t0 + BEAT, 2 * BEAT, 0.22)
+    for bar, beat, n, beats in mel:
+        add(midi(n), (bar * 3 + beat) * BEAT, beats * BEAT, 0.42)
     rev = np.zeros_like(out)
-    for d, g in [(0.031, 0.35), (0.047, 0.28), (0.071, 0.22), (0.113, 0.15)]:
+    for d, g in [(0.043, 0.4), (0.067, 0.32), (0.097, 0.25), (0.149, 0.18), (0.211, 0.12)]:
         k = int(SR * d)
         rev[k:] += out[:-k] * g
     out = out + rev
     out = out / np.max(np.abs(out)) * 0.9
     pcm = (out * 32767).astype(np.int16)
-    p = ROOT / "assets/music/prelude_c.wav"
+    p = ROOT / "assets/music/gymnopedie.wav"
     with wave.open(str(p), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
     print(p, f"{len(pcm) / SR:.1f}s")
