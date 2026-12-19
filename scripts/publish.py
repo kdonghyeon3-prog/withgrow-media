@@ -48,9 +48,9 @@ def main():
     dry = "--dry-run" in sys.argv
     if "--reel" in sys.argv:
         return reel(folder, dry)
-    imgs = sorted(glob.glob(os.path.join(folder, "*.jpg")))
+    imgs = sorted(glob.glob(os.path.join(folder, "[0-9][0-9]_[0-9][0-9].jpg")))
     caption = open(os.path.join(folder, "caption.txt"), encoding="utf-8").read().strip()
-    rel = os.path.basename(folder)
+    rel = os.path.relpath(folder).replace(os.sep, "/")
     urls = [RAW + rel + "/" + os.path.basename(p) for p in imgs]
     if not 2 <= len(urls) <= 20:
         sys.exit(f"need 2-20 images, got {len(urls)}")
