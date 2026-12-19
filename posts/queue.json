@@ -1,0 +1,51 @@
+[
+ {
+  "date": "2026-12-18",
+  "folder": "carousels/tomorrow-v1",
+  "type": "carousel",
+  "approved": true,
+  "posted": "https://www.instagram.com/p/DhFeEOHlQcV/"
+ },
+ {
+  "date": "2026-12-19",
+  "folder": "carousels/willpower-v1",
+  "type": "carousel",
+  "approved": true,
+  "posted": "https://www.instagram.com/p/DhIC3Wyjbvz/"
+ },
+ {
+  "date": "2026-12-20",
+  "folder": "carousels/oneyear-v1",
+  "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-21",
+  "folder": "carousels/lazy-v1",
+  "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-22",
+  "folder": "carousels/lowday-v1",
+  "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-23",
+  "folder": "carousels/motivation-v1",
+  "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-24",
+  "folder": "carousels/yearend-v1",
+  "type": "carousel",
+  "approved": true,
+  "posted": null
+ }
+]

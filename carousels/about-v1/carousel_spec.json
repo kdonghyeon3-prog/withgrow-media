@@ -1,0 +1,31 @@
+{
+ "series": "처음 오셨다면",
+ "font": "Paperlogy",
+ "accent": {"dark": "#5CC98E", "light": "#1F7A4D"},
+ "slides": [
+  {"type": "cover", "theme": "light", "size": 116,
+   "sub": "팔로우하기 전에 1분만", "title": "WithGrow는\n[이런 곳]입니다",
+   "stamp": {"text": "같이", "sub": "행동", "x": 830, "y": 1020, "r": 140}},
+  {"type": "body", "theme": "light", "size": 88,
+   "label": "다른 점 하나", "title": "'정신 차려'라고\n[말하지 않습니다]",
+   "body": "몰아붙이는 자기계발은 오래 못 갑니다.\nWithGrow는 {탓하지 않고 다시 하게} 만듭니다."},
+  {"type": "list", "theme": "light", "size": 84,
+   "label": "여기 올라오는 것", "title": "이 3가지만\n올립니다",
+   "items": ["<원인>: 왜 안 되는지 사실대로", "<처방>: 오늘 바로 할 작은 순서", "<근거>: 확인한 연구만"]},
+  {"type": "body", "theme": "dark", "photo": "https://images.pexels.com/photos/2902747/pexels-photo-2902747.jpeg?auto=compress&w=1400", "dark": 0.66,
+   "label": "운영자", "title": "가르치지 않고\n[먼저 해 봅니다]",
+   "body": "저도 미루고, 흔들리고, 다시 합니다.\n{첫 번째 그로워}로서 겪은 걸 그대로 나눕니다."},
+  {"type": "body", "theme": "light", "size": 88,
+   "label": "우리가 믿는 것", "title": "계획 말고\n[행동]",
+   "body": "행동 · 작게 · 함께 · 사실대로 · 어제의 나와\n남이 아니라 {어제의 나}와 비교합니다."},
+  {"type": "body", "theme": "split", "photo": "https://images.pexels.com/photos/4125007/pexels-photo-4125007.jpeg?auto=compress&w=1400", "size": 84,
+   "label": "그로워", "title": "같이 행동하는\n[그로워]",
+   "body": "WithGrow에 함께하는 사람들의 이름입니다.\n계획을 말했으면, {했는지도} 말합니다."},
+  {"type": "list", "theme": "light", "size": 84,
+   "label": "그로워의 약속", "title": "여기서 지키는 것",
+   "items": ["빠진 날은 <탓하지 않고> 다시", "말했으면 <했는지도> 말하기", "조언보다 <공감> 먼저"]},
+  {"type": "body", "theme": "light", "size": 88,
+   "label": "시작하기", "title": "오늘 할 한 가지를\n[댓글로]",
+   "body": "'언제·어디서'까지 적어 주세요.\n{팔로우하고 같이 해요.}"}
+ ]
+}

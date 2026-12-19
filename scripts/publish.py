@@ -1,15 +1,19 @@
-"""Publish a carousel folder to Instagram via the official Instagram API (Instagram Login).
+"""Publish a carousel folder to Instagram via the Instagram API (Unified login, system user token).
 
-Usage: python3 -I scripts/publish.py <folder> [--dry-run]
+Usage: python3 -I scripts/publish.py <folder> [--dry-run] [--reel]
   <folder> holds NN_NN.jpg images (2-20, sorted) and caption.txt.
-Images must already be pushed to the PUBLIC repo kdonghyeon3-prog/withgrow-media (main).
-Auth: the access token is injected by the environment's network secret for
-graph.instagram.com (Authorization: Bearer ...). If IG_TOKEN is set it is sent instead.
+Images must already be pushed to the PUBLIC repo kdonghyeon3-prog/withgrow-media
+on the branch in IG_REF (default: the current git branch).
+If first_comment.txt exists it is posted as the first comment.
+Auth: the system user token is injected by the environment's network secret for
+graph.facebook.com (Authorization: Bearer ...). If IG_TOKEN is set it is sent instead.
 """
 import json, os, sys, time, glob, urllib.request, urllib.parse, urllib.error
 
-API = "https://graph.instagram.com/v23.0"
-RAW = "https://raw.githubusercontent.com/kdonghyeon3-prog/withgrow-media/main/"
+import subprocess
+API = "https://graph.facebook.com/v23.0"
+REF = os.environ.get("IG_REF") or subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip() or "main"
+RAW = f"https://raw.githubusercontent.com/kdonghyeon3-prog/withgrow-media/{REF}/"
 
 def call(method, path, params=None):
     params = dict(params or {})
@@ -42,15 +46,18 @@ def wait_ready(cid):
 def main():
     folder = sys.argv[1].rstrip("/")
     dry = "--dry-run" in sys.argv
-    imgs = sorted(glob.glob(os.path.join(folder, "*.jpg")))
+    if "--reel" in sys.argv:
+        return reel(folder, dry)
+    imgs = sorted(glob.glob(os.path.join(folder, "[0-9][0-9]_[0-9][0-9].jpg")))
     caption = open(os.path.join(folder, "caption.txt"), encoding="utf-8").read().strip()
-    rel = os.path.basename(folder)
+    rel = os.path.relpath(folder).replace(os.sep, "/")
     urls = [RAW + rel + "/" + os.path.basename(p) for p in imgs]
     if not 2 <= len(urls) <= 20:
         sys.exit(f"need 2-20 images, got {len(urls)}")
-    me = call("GET", "me", {"fields": "user_id,username"})
-    uid = me["user_id"]
-    print("account:", me.get("username"), uid)
+    accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"})["data"]
+    acct = next(a for a in accts if a.get("username") == "withgrow__")
+    uid = acct["id"]
+    print("account:", acct["username"], uid, "| ref:", REF)
     for u in urls:
         with urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30) as r:
             assert r.status == 200, u
@@ -69,9 +76,48 @@ def main():
     pub = call("POST", f"{uid}/media_publish", {"creation_id": car["id"]})
     link = call("GET", pub["id"], {"fields": "permalink"}).get("permalink")
     print("PUBLISHED", pub["id"], link)
+    fc = os.path.join(folder, "first_comment.txt")
+    if os.path.exists(fc):
+        msg = open(fc, encoding="utf-8").read().strip()
+        if msg:
+            c = call("POST", f"{pub['id']}/comments", {"message": msg})
+            print("first comment:", c.get("id"))
     os.makedirs("posts", exist_ok=True)
     with open("posts/log.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps({"folder": rel, "media_id": pub["id"], "permalink": link, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, ensure_ascii=False) + "\n")
+
+def reel(folder, dry):
+    """--reel: <folder>/reel.mp4 + reel_caption.txt 를 릴스로 게시 (음악 없음)."""
+    rel = os.path.relpath(folder).replace(os.sep, "/")
+    url = RAW + rel + "/reel.mp4"
+    cap = open(os.path.join(folder, "reel_caption.txt"), encoding="utf-8").read().strip()
+    accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"})["data"]
+    uid = next(a for a in accts if a.get("username") == "withgrow__")["id"]
+    with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
+        assert r.status == 200, url
+    print("account:", uid, "| video URL OK:", url)
+    if dry:
+        print("dry run: stop before creating container"); return
+    c = call("POST", f"{uid}/media", {"media_type": "REELS", "video_url": url, "caption": cap,
+                                       # H 2026-12-19: reels stay off the profile grid (Reels tab only); --grid to show
+                                       "share_to_feed": "true" if "--grid" in sys.argv else "false"})
+    for _ in range(60):
+        s = call("GET", c["id"], {"fields": "status_code,status"})
+        if s.get("status_code") == "FINISHED":
+            break
+        if s.get("status_code") in ("ERROR", "EXPIRED"):
+            sys.exit(f"reel container failed: {s}")
+        time.sleep(5)
+    pub = call("POST", f"{uid}/media_publish", {"creation_id": c["id"]})
+    link = call("GET", pub["id"], {"fields": "permalink"}).get("permalink")
+    print("PUBLISHED REEL", pub["id"], link)
+    fc = os.path.join(folder, "first_comment.txt")
+    if os.path.exists(fc) and open(fc, encoding="utf-8").read().strip():
+        c = call("POST", f"{pub['id']}/comments", {"message": open(fc, encoding="utf-8").read().strip()})
+        print("first comment:", c.get("id"))
+    with open("posts/log.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"folder": rel, "type": "reel", "media_id": pub["id"], "permalink": link, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, ensure_ascii=False) + "\n")
+
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,24 @@
+{
+ "font": "Paperlogy",
+ "slides": [
+  {"type": "cover", "photo": "https://images.pexels.com/photos/29460199/pexels-photo-29460199.jpeg?auto=compress&w=1400", "sub": "어제보다 1% 더 나은 하루 · EP.01",
+   "title": "어제 30분 집중했다면,\n오늘은 33분"},
+  {"type": "card", "photo": "https://images.pexels.com/photos/21792124/pexels-photo-21792124.jpeg?auto=compress&w=1400", "title": "생각보다 작은 목표",
+   "body": "어제보다 딱 3분 더.\n그 3분을 만드는 방법 네 가지입니다.",
+   "stickers": [{"text": "+3분", "x": 0.78, "y": 0.12}]},
+  {"type": "card", "photo": "https://images.pexels.com/photos/7428866/pexels-photo-7428866.jpeg?auto=compress&w=1400", "title": "1. 오늘의 하나만 정하기",
+   "body": "할 일이 10개면 집중도 10조각이 납니다.\n가장 중요한 일 하나를 맨 위에 적고,\n나머지는 그다음으로 미뤄 둡니다.",
+   "stickers": [{"text": "하나만!", "x": -0.16, "y": 0.18}]},
+  {"type": "card", "photo": "https://images.pexels.com/photos/7014297/pexels-photo-7014297.jpeg?auto=compress&w=1400", "title": "2. 끝을 먼저 정하기",
+   "body": "'보고서 쓰기'처럼 끝이 흐리면\n손이 자꾸 다른 데로 갑니다.\n'1쪽 초안까지'처럼 끝을 정하고 시작합니다.",
+   "stickers": [{"text": "1쪽 초안까지", "x": 0.62, "y": 0.78}]},
+  {"type": "card", "photo": "https://images.pexels.com/photos/214487/pexels-photo-214487.jpeg?auto=compress&w=1400", "title": "3. 폰은 시야 밖으로",
+   "body": "알림 하나에 흐름이 끊기고,\n다시 돌아오기까지 시간이 걸립니다.\n시작할 땐 뒤집거나, 아예 다른 방에.",
+   "stickers": [{"text": "다른 방에", "x": -0.14, "y": 0.62}]},
+  {"type": "card", "photo": "https://images.pexels.com/photos/28107308/pexels-photo-28107308.jpeg?auto=compress&w=1400", "title": "4. 집중한 시간 적어 두기",
+   "body": "재지 않으면 늘지도 않습니다.\n오늘 집중한 시간을 적어 두면\n내일은 그 숫자만 넘기면 됩니다.",
+   "stickers": [{"text": "오늘 33분", "x": 0.7, "y": 0.1}]},
+  {"type": "text", "mark": true, "title": "남 말고,\n어제의 나와 비교하기",
+   "body": "오늘의 하나와 목표 시간을\n댓글에 남겨 주세요.\n내일 같이 확인해요."}
+ ]
+}
