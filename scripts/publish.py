@@ -88,7 +88,7 @@ def main():
 
 def reel(folder, dry):
     """--reel: <folder>/reel.mp4 + reel_caption.txt 를 릴스로 게시 (음악 없음)."""
-    rel = os.path.basename(folder)
+    rel = os.path.relpath(folder).replace(os.sep, "/")
     url = RAW + rel + "/reel.mp4"
     cap = open(os.path.join(folder, "reel_caption.txt"), encoding="utf-8").read().strip()
     accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"})["data"]
