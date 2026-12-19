@@ -19,7 +19,7 @@ Reads <folder>/text_reel.json:
 Sizes are fitted automatically: the text block is as large as fits inside
 x 90..990 and y 340..1540 (above the caption overlay), centered vertically.
 Font: Paperlogy (thin body, semibold title). Writes reel.mp4 (1080x1920, 30fps,
-silent track) and text_sheet.jpg.
+music: assets/music/prelude_c.wav at 0.4 volume, "music": false for silence) and text_sheet.jpg.
 """
 import hashlib
 import json
@@ -190,11 +190,18 @@ def main():
     else:
         total = 1.2 + len(spec["blocks"]) * spec.get("per_block", 2.2) + spec.get("hold", 3.0)
     out = folder / "reel.mp4"
+    music = ROOT / spec.get("music_file", "assets/music/prelude_c.wav")
+    if spec.get("music", True) and music.exists():
+        # public-domain Bach prelude (own synth rendering), quiet, fade out at the end
+        vol = spec.get("music_volume", 0.4)
+        audio = ["-stream_loop", "-1", "-i", str(music),
+                 "-af", f"volume={vol},afade=t=in:d=0.4,afade=t=out:st={max(0, total - 1.2):.2f}:d=1.2,aformat=channel_layouts=stereo"]
+    else:
+        audio = ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
     p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                          "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                          "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
+                          "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", *audio, "-t", f"{total:.2f}", "-shortest",
                           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
-                          "-c:a", "aac", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
+                          "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     cache = render(items, 0, spec).tobytes() if static else None
     for i in range(int(total * FPS)):
         p.stdin.write(cache if static else render(items, i / FPS, spec).tobytes())
