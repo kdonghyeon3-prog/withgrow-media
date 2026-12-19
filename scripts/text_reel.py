@@ -7,20 +7,25 @@ Reads <folder>/text_reel.json:
   "blocks": ["의지 강해 보이는 사람들\n유혹을 이긴 게 아니에요", ...],
   "static": true,          # all text from the first frame (default true)
   "duration": 9.0,         # static length
-  "per_block": 2.2, "hold": 3.0   # only when static is false (lines appear one by one)
+  "per_block": 2.2, "hold": 3.0,  # only when static is false (lines appear one by one)
+  "bg": "<url or path>",   # optional photo background (darkened by "dim", default 0.55)
+  "kicker": "STEP 01.",    # optional small light line above the title
+  "title_light_first": true,  # first title line thin, rest bold (henry-style)
+  "underline": true        # thin underline under every body line
 }
 Sizes are fitted automatically: the text block is as large as fits inside
 x 90..990 and y 340..1540 (above the caption overlay), centered vertically.
 Font: Paperlogy (thin body, semibold title). Writes reel.mp4 (1080x1920, 30fps,
 silent track) and text_sheet.jpg.
 """
+import hashlib
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 W, H, FPS = 1080, 1920, 30
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,15 +83,21 @@ def fit(spec):
                for bi, b in enumerate(blocks) for l in b):
             continue
         th, lh = int(ts * 1.2), int(bs * 1.55)
-        h = th * len(tlines) + int(bs * 1.6) + sum(lh * len(b) for b in blocks) + int(bs * 0.75) * (len(blocks) - 1)
+        kh = int(ts * 0.62) if spec.get("kicker") else 0
+        h = kh + th * len(tlines) + int(bs * 1.6) + sum(lh * len(b) for b in blocks) + int(bs * 0.75) * (len(blocks) - 1)
         if h <= BOTTOM - TOP:
             break
     else:
         raise SystemExit("text too long even at the smallest size: cut lines")
     y = TOP + (BOTTOM - TOP - h) // 2
     items = []
-    for l in tlines:
-        items.append((l, ft, ft, WHITE, y, -1))
+    if spec.get("kicker"):
+        fk = ImageFont.truetype(F_BODY, int(ts * 0.42))
+        items.append((spec["kicker"], fk, fk, WHITE, y, -2))
+        y += int(ts * 0.62)
+    for i, l in enumerate(tlines):
+        f = ImageFont.truetype(F_BODY, ts) if (spec.get("title_light_first") and i == 0 and len(tlines) > 1) else ft
+        items.append((l, f, f, WHITE, y, -1))
         y += th
     y += int(bs * 1.6)
     for bi, b in enumerate(blocks):
@@ -99,8 +110,28 @@ def fit(spec):
     return items
 
 
+def background(spec, folder):
+    src = spec.get("bg")
+    if not src:
+        return Image.new("RGB", (W, H), (0, 0, 0))
+    if src.startswith("http"):
+        cache = ROOT / ".cache"
+        cache.mkdir(exist_ok=True)
+        p = cache / (hashlib.md5(src.encode()).hexdigest() + ".jpg")
+        if not p.exists():
+            subprocess.run(["curl", "-sfL", "-o", str(p), src], check=True)
+        src = p
+    else:
+        src = folder / src
+    im = ImageOps.fit(Image.open(src).convert("RGB"), (W, H))
+    return Image.blend(im, Image.new("RGB", (W, H), (0, 0, 0)), spec.get("dim", 0.55))
+
+
+BG = None
+
+
 def render(items, t, spec):
-    im = Image.new("RGB", (W, H), (0, 0, 0))
+    im = BG.copy() if BG is not None else Image.new("RGB", (W, H), (0, 0, 0))
     d = ImageDraw.Draw(im)
     static = spec.get("static", True)
     t0, step = 1.2, spec.get("per_block", 2.2)
@@ -111,7 +142,12 @@ def render(items, t, spec):
             start = 0 if bi < 0 else t0 + bi * step
             a = max(0.0, min(1.0, (t - start) / 0.3))
         if a > 0:
-            draw_line(d, X0, y + int((1 - a) * 18), l, f, s, col, a)
+            yy = y + int((1 - a) * 18)
+            draw_line(d, X0, yy, l, f, s, col, a)
+            if spec.get("underline") and bi >= 0:
+                w = width(d, l, f, s)
+                uy = yy + int(f.size * 1.22)
+                d.line((X0, uy, X0 + w, uy), fill=tuple(int(v * a) for v in col), width=max(2, f.size // 18))
     return im
 
 
@@ -119,6 +155,8 @@ def main():
     folder = Path(sys.argv[1])
     spec = json.loads((folder / "text_reel.json").read_text())
     items = fit(spec)
+    global BG
+    BG = background(spec, folder)
     static = spec.get("static", True)
     if static:
         total = spec.get("duration", 9.0)
