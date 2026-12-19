@@ -10,5 +10,6 @@
  "static": true,
  "duration": 9.0,
  "bg": "bg.jpg",
- "dim": 0.72
+ "dim": 0.72,
+ "brand_sub": "매일 1% 성장"
 }
