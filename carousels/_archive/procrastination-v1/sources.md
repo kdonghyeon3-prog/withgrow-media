@@ -1,3 +1,0 @@
-- Sirois & Pychyl (2013), "Procrastination and the Priority of Short-Term Mood Regulation", Social and Personality Psychology Compass 7(2): https://eprints.whiterose.ac.uk/91793
-- Wohl, Pychyl & Bennett (2010), "I forgive myself, now I can study", Personality and Individual Differences 48(7): https://bps.org.uk/research-digest/cure-procrastination-forgive-yourself (상관 연구 → "용서한 학생일수록 덜 미뤘다"로만 표현)
-- 사진: Pexels 8036690, 5240096, 7983348, 8351183

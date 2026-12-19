@@ -7,8 +7,8 @@ WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.m
 
 | 폴더 | 무엇 |
 |---|---|
-| `carousels/` | 캐러셀 게시물 하나 = 폴더 하나 (`NN_NN.jpg`, `caption.txt`, `first_comment.txt`, spec). `_archive/` = 안 쓰는 옛 버전 |
-| `reels/` | 글 릴스 `t0NN-<주제>/` (`text_reel.json` → `reel.mp4`, `reel_caption.txt`), `captions_for_H.md`(H님 게시용 캡션). `_drafts/` = 촬영 릴스 대본·초안, `_archive/` = 안 쓰는 것 |
+| `carousels/` | 캐러셀 게시물 하나 = 폴더 하나 (`NN_NN.jpg`, `caption.txt`, `first_comment.txt`, spec). |
+| `reels/` | 글 릴스 `t0NN-<주제>/` (`text_reel.json` → `reel.mp4`, `reel_caption.txt`) |
 | `threads/` | 스레드 게시 기록 `posted.txt`, H님 대화에서 나온 재료 `from-chat.md` |
 | `posts/` | 캐러셀 예약 `queue.json`, 글 릴스 목록 `text_reel_queue.json`, 게시 기록 `log.jsonl` |
 | `business/` | 사업 기획: 상의할 것(`discussion-agenda.md`), 고민 수집(`voice-of-customer.md`), 챌린지·클럽 기획, 프로필 |
@@ -30,7 +30,6 @@ WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.m
 - `text_reel.py` — 글 릴스 "매일 1% 성장" (`text_reel.json`)
 - `edit_reel.py` — H님 촬영본 편집 (`edit_spec.json`)
 - `motion_gfx.py` — 릴스용 모션 그래픽
-- `make_reel.py` — 캐러셀 이미지로 슬라이드 영상 (거의 안 씀)
 
 **게시**
 - `publish.py` — 캐러셀·릴스 게시 (`--dry-run`, `--reel`)

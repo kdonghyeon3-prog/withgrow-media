@@ -149,7 +149,7 @@ H님이 알아야 할 건 Claude가 먼저 알림(PushNotification, 폰으로) +
 ## 저장소 구조와 게시
 
 - `carousels/plan-v6/` 같은 폴더 하나가 게시물 하나입니다. **폴더 구조는 `README.md`** (2026-12-19 정리). `NN_NN.jpg` 이미지들과 `caption.txt`가 들어갑니다.
-- 새 캐러셀은 `carousels/<주제>-v<번호>/`, 글 릴스는 `reels/t0NN-<주제>/`. 안 쓰는 옛 버전은 `carousels/_archive/`, 릴스 초안은 `reels/_drafts/`.
+- 새 캐러셀은 `carousels/<주제>-v<번호>/`, 글 릴스는 `reels/t0NN-<주제>/`.
 - 게시: `python3 -I scripts/publish.py <폴더> [--dry-run]`
   - 인스타그램 API는 **공개 URL**로 이미지를 가져갑니다. 스크립트는 현재 git 브랜치(또는 `IG_REF`)의
     raw.githubusercontent.com 주소를 쓰므로, 이미지가 그 브랜치에 push된 뒤에만 게시가 됩니다.
@@ -162,10 +162,7 @@ H님이 알아야 할 건 Claude가 먼저 알림(PushNotification, 폰으로) +
 | 파일 | 채널 | 만드는 법 |
 |---|---|---|
 | `NN_NN.jpg` + `caption.txt` | 인스타 캐러셀 | 위 디자인 규칙대로 제작 → `publish.py` |
-| `reel.mp4` | 인스타 릴스 | `python3 -I scripts/make_reel.py <폴더>` (1080×1920, 음악 없음. 음악은 앱에서 추가) |
 | `reel.mp4` (H님 촬영본) | 인스타 릴스 | 영상 + `edit_spec.json` → `python3 -I scripts/edit_reel.py <폴더>` (무음 컷·확대·팝 자막·B롤). 컨셉·대본·촬영법은 `references/reel-guide.md` |
-| `threads.md` | 스레드 | 공통점 하나당 글 하나, 하루 1개씩 시리즈로. 글당 500자 이내 |
-| `blog.md` | 네이버 블로그/티스토리 | 캐러셀을 길게 풀어쓴 버전. 맨 위 주석에 검색 키워드와 사용할 이미지를 적음. 직접 붙여넣기 |
 
 도구: `scripts/threads.py` (check / post / pending / reply). 스레드 규칙은 위 '다음에 논의할 것'의 스레드 항목이 기준.
 

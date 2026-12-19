@@ -1,3 +1,0 @@
-- Oscarsson et al. (2020), PLOS ONE, "A large-scale experiment on New Year's resolutions": https://pmc.ncbi.nlm.nih.gov/articles/PMC7725288 (N=1066, 1년, approach 58.9% vs avoidance 47.1%)
-- Gollwitzer & Sheeran (2006), Advances in Experimental Social Psychology 38: https://www.socmot.uni-konstanz.de/publications/implementation-intentions-and-goal-achievement-meta-analysis-effects-and-processes (94 tests, d=.65)
-- 사진: Pexels 5717409, 28353120, 18542702, 8381746, 29509534, 1075811, 928854, 36429546
