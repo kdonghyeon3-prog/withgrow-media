@@ -11,7 +11,9 @@ Reads <folder>/text_reel.json:
   "bg": "<url or path>",   # optional photo background (darkened by "dim", default 0.55)
   "kicker": "STEP 01.",    # optional small light line above the title
   "title_light_first": true,  # first title line thin, rest bold (henry-style)
-  "underline": true        # thin underline under every body line
+  "underline": true,       # thin underline under every body line
+  "day": 3,                # series counter -> kicker "오늘의 1% · DAY 003" (unless kicker given)
+  "brand": true            # withgrow__ header (avatar + handle + "매일 1% 성장") at the top (default true)
 }
 Sizes are fitted automatically: the text block is as large as fits inside
 x 90..990 and y 340..1540 (above the caption overlay), centered vertically.
@@ -62,6 +64,23 @@ def draw_line(d, x, y, line, font, strong, base, alpha=1.0):
         c = tuple(int(v * alpha) for v in (col or base))
         d.text((x, y), t, font=f, fill=c)
         x += d.textlength(t, font=f)
+
+
+def brand(im):
+    """Post-like header: avatar circle + handle, above the safe box."""
+    d = ImageDraw.Draw(im)
+    av, x, y = 84, X0, 200
+    p = ROOT / "assets/avatar.jpg"
+    if p.exists():
+        a = ImageOps.fit(Image.open(p).convert("RGB"), (av, av))
+        m = Image.new("L", (av, av), 0)
+        ImageDraw.Draw(m).ellipse((0, 0, av, av), fill=255)
+        im.paste(a, (x, y), m)
+    else:
+        d.ellipse((x, y, x + av, y + av), fill=(47, 58, 47), outline=(90, 104, 90), width=2)
+        d.text((x + av // 2, y + av // 2), "W", font=ImageFont.truetype(F_TITLE, 40), fill=WHITE, anchor="mm")
+    d.text((x + av + 22, y + 6), "withgrow__", font=ImageFont.truetype(F_TITLE, 38), fill=WHITE)
+    d.text((x + av + 22, y + 50), "매일 1% 성장", font=ImageFont.truetype(F_BODY, 28), fill=GREY)
 
 
 def fit(spec):
@@ -154,9 +173,13 @@ def render(items, t, spec):
 def main():
     folder = Path(sys.argv[1])
     spec = json.loads((folder / "text_reel.json").read_text())
+    if spec.get("day") and not spec.get("kicker"):
+        spec["kicker"] = f"오늘의 1% · DAY {int(spec['day']):03d}"
     items = fit(spec)
     global BG
     BG = background(spec, folder)
+    if spec.get("brand", True):
+        brand(BG)
     static = spec.get("static", True)
     if static:
         total = spec.get("duration", 9.0)
