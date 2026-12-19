@@ -1,99 +1,99 @@
 {
- "series": "미루기 편",
- "accent": {
-  "dark": "#F0894A",
-  "light": "#D66228"
- },
- "slides": [
-  {
-   "type": "cover",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/14386896/pexels-photo-14386896.jpeg?auto=compress&w=1400",
-   "dark": 0.62,
-   "size": 100,
-   "sub": "미루기 편",
-   "title": "미루는 건\n[게을러서가 아니다]"
+  "series": "미루기 편",
+  "accent": {
+    "dark": "#F0894A",
+    "light": "#D66228"
   },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/12699966/pexels-photo-12699966.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "예전의 나",
-   "title": "할 일만 있으면\n[청소부터] 했다",
-   "body": "책상 정리, 서랍 정리, 설거지.\n{정작 할 일만} 빼고 다.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/3231743/pexels-photo-3231743.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "그때 생각",
-   "title": "내가 그냥\n[게으른 줄] 알았다",
-   "body": "그런데 이상하게\n{미루는 건 늘 비슷한 일}이었다.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/5717409/pexels-photo-5717409.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "알고 보니",
-   "title": "[어디서부터] 할지\n몰랐던 거다",
-   "body": "시작점이 안 보이니까\n{몸이 먼저 피하고} 있었다.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/4195335/pexels-photo-4195335.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "바꾼 것 1",
-   "title": "할 일을\n[첫 동작]으로 쪼개기",
-   "body": "'기획서 쓰기' 말고\n{'파일 열고 제목 쓰기'}까지만.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/36252245/pexels-photo-36252245.jpeg?auto=compress&w=1400",
-   "dark": 0.68,
-   "label": "바꾼 것 2",
-   "title": "[10분]만 하고\n그만둬도 된다",
-   "body": "그만둬도 된다고 생각하면\n{시작이 가벼워진다.}",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/28353120/pexels-photo-28353120.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "바꾼 것 3",
-   "title": "끝낸 건\n[바로 지우기]",
-   "body": "한 줄 지울 때마다\n{다음 게 덜 무거워졌다.}",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/30349301/pexels-photo-30349301.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "지금의 나",
-   "title": "아직 미룬다.\n그래도 [시작은 한다]",
-   "body": "미루는 시간이 짧아졌다.\n{그거면 충분했다.}",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/8353689/pexels-photo-8353689.jpeg?auto=compress&w=1400",
-   "dark": 0.7,
-   "label": "마지막으로",
-   "title": "지금 미루는 일,\n[첫 동작]은 뭔가?",
-   "y": 330,
-   "cta": "첫 동작 하나만\n댓글로."
-  }
- ],
- "style": "classic"
+  "slides": [
+    {
+      "type": "cover",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/14386896/pexels-photo-14386896.jpeg?auto=compress&w=1400",
+      "dark": 0.62,
+      "size": 100,
+      "sub": "어제보다 1% 더 나은 오늘",
+      "title": "미루는 건\n[게을러서가 아니에요]"
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/12699966/pexels-photo-12699966.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "예전의 나",
+      "title": "할 일만 있으면\n[청소부터] 했어요",
+      "body": "책상 정리, 서랍 정리, 설거지.\n{정작 할 일만} 빼고 다요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/3231743/pexels-photo-3231743.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "그때 생각",
+      "title": "제가 그냥\n[게으른 줄] 알았어요",
+      "body": "그런데 이상하게\n{미루는 건 늘 비슷한 일}이었어요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/5717409/pexels-photo-5717409.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "알고 보니",
+      "title": "[어디서부터] 할지\n몰랐던 거예요",
+      "body": "시작점이 안 보이니까\n{몸이 먼저 피하고} 있었죠.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/4195335/pexels-photo-4195335.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "바꾼 것 1",
+      "title": "할 일을\n[첫 동작]으로 쪼개기",
+      "body": "'기획서 쓰기' 말고\n{'파일 열고 제목 쓰기'}까지만.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/36252245/pexels-photo-36252245.jpeg?auto=compress&w=1400",
+      "dark": 0.68,
+      "label": "바꾼 것 2",
+      "title": "[10분]만 하고\n그만둬도 돼요",
+      "body": "그만둬도 된다고 생각하면\n{시작이 가벼워져요.}",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/28353120/pexels-photo-28353120.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "바꾼 것 3",
+      "title": "끝낸 건\n[바로 지우기]",
+      "body": "한 줄 지울 때마다\n{다음 게 덜 무거워졌어요.}",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/30349301/pexels-photo-30349301.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "지금의 나",
+      "title": "아직 미뤄요.\n그래도 [시작은 해요]",
+      "body": "미루는 시간이 짧아졌어요.\n{그거면 충분했어요.}",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/8353689/pexels-photo-8353689.jpeg?auto=compress&w=1400",
+      "dark": 0.7,
+      "label": "마지막으로",
+      "title": "지금 미루는 일,\n[첫 동작]은 뭐예요?",
+      "y": 330,
+      "cta": "첫 동작 하나만\n댓글로 적어 주세요."
+    }
+  ],
+  "style": "classic"
 }

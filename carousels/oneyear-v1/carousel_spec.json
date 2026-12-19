@@ -1,99 +1,99 @@
 {
- "series": "성장 편",
- "accent": {
-  "dark": "#C98BFF",
-  "light": "#6B3FB0"
- },
- "slides": [
-  {
-   "type": "cover",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/2902747/pexels-photo-2902747.jpeg?auto=compress&w=1400",
-   "dark": 0.74,
-   "size": 100,
-   "sub": "성장 편",
-   "title": "이대로 1년 지나면\n[지금이랑 똑같다]"
+  "series": "성장 편",
+  "accent": {
+    "dark": "#C98BFF",
+    "light": "#6B3FB0"
   },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/28353120/pexels-photo-28353120.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "예전의 나",
-   "title": "매년 1월 1일\n[새사람]이 되려 했다",
-   "body": "운동, 독서, 다이어트, 저축.\n{한꺼번에 전부.}",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/31145680/pexels-photo-31145680.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "그런데",
-   "title": "[3일]이면\n원래대로",
-   "body": "계획이 클수록\n{무너지는 것도} 빨랐다.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/4384147/pexels-photo-4384147.jpeg?auto=compress&w=1400",
-   "dark": 0.68,
-   "label": "알고 보니",
-   "title": "하루아침에\n[다른 사람]이 되려 했다",
-   "body": "너무 크게 바꾸려니\n{하루만 놓쳐도} 다 놓은 기분.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/928854/pexels-photo-928854.jpeg?auto=compress&w=1400",
-   "dark": 0.68,
-   "label": "바꾼 것 1",
-   "title": "어제보다\n[딱 1%만]",
-   "body": "아주 조금씩.\n{책 한 쪽, 물 한 잔} 정도.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/1075811/pexels-photo-1075811.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "바꾼 것 2",
-   "title": "잘하기보다\n[안 끊기게]",
-   "body": "잘하는 날보다\n{안 끊기는 날}을 늘렸다.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/8381746/pexels-photo-8381746.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "바꾼 것 3",
-   "title": "놓친 날은\n[다음 날 바로]",
-   "body": "하루 빠져도 괜찮다.\n{이틀 연속만} 안 빠지면 된다.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/7501392/pexels-photo-7501392.jpeg?auto=compress&w=1400",
-   "dark": 0.68,
-   "label": "지금의 나",
-   "title": "작은 건\n[그만두지 않는다]",
-   "body": "크게 바꾼 건 3일,\n{작게 바꾼 건} 지금도 하고 있다.",
-   "y": 330
-  },
-  {
-   "type": "body",
-   "theme": "dark",
-   "photo": "https://images.pexels.com/photos/10012499/pexels-photo-10012499.jpeg?auto=compress&w=1400",
-   "dark": 0.78,
-   "label": "마지막으로",
-   "title": "오늘의 [1%]는\n뭔가?",
-   "y": 330,
-   "cta": "오늘의 1%,\n하나만 댓글로."
-  }
- ],
- "style": "classic"
+  "slides": [
+    {
+      "type": "cover",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/2902747/pexels-photo-2902747.jpeg?auto=compress&w=1400",
+      "dark": 0.74,
+      "size": 100,
+      "sub": "어제보다 1% 더 나은 오늘",
+      "title": "이대로 1년 지나면\n[지금이랑 똑같아요]"
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/28353120/pexels-photo-28353120.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "예전의 나",
+      "title": "매년 1월 1일\n[새사람]이 되려 했어요",
+      "body": "운동, 독서, 다이어트, 저축.\n{한꺼번에 전부요.}",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/31145680/pexels-photo-31145680.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "그런데",
+      "title": "[3일]이면\n원래대로",
+      "body": "계획이 클수록\n{무너지는 것도} 빨랐어요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/4384147/pexels-photo-4384147.jpeg?auto=compress&w=1400",
+      "dark": 0.68,
+      "label": "알고 보니",
+      "title": "하루아침에\n[다른 사람]이 되려 했어요",
+      "body": "너무 크게 바꾸려니\n{하루만 놓쳐도} 다 놓은 기분이었죠.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/928854/pexels-photo-928854.jpeg?auto=compress&w=1400",
+      "dark": 0.68,
+      "label": "바꾼 것 1",
+      "title": "어제보다\n[딱 1%만]",
+      "body": "아주 조금씩.\n{책 한 쪽, 물 한 잔} 정도요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/1075811/pexels-photo-1075811.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "바꾼 것 2",
+      "title": "잘하기보다\n[안 끊기게]",
+      "body": "잘하는 날보다\n{안 끊기는 날}을 늘렸어요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/8381746/pexels-photo-8381746.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "바꾼 것 3",
+      "title": "놓친 날은\n[다음 날 바로]",
+      "body": "하루 빠져도 괜찮아요.\n{이틀 연속만} 안 빠지면 돼요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/7501392/pexels-photo-7501392.jpeg?auto=compress&w=1400",
+      "dark": 0.68,
+      "label": "지금의 나",
+      "title": "작은 건\n[그만두지 않더라고요]",
+      "body": "크게 바꾼 건 3일,\n{작게 바꾼 건} 지금도 하고 있어요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/10012499/pexels-photo-10012499.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "마지막으로",
+      "title": "오늘의 [1%]는\n뭐예요?",
+      "y": 330,
+      "cta": "오늘의 1%,\n하나만 댓글로 알려 주세요."
+    }
+  ],
+  "style": "classic"
 }
