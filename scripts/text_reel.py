@@ -18,6 +18,8 @@ Reads <folder>/text_reel.json:
   "pages": [{"title": ..., "blocks": [...]}, ...],  # multi-page: pages shown one after another
   "page_sec": 3.5          # seconds per page (multi-page), cross-fade between pages
 }
+Page keys: "theme": dark | light | orange | yellow (bg colour), "mark": true ([word] = highlighter box),
+"hero": true (title only, huge, centred). Lines pop in one after another on pages 2+.
 Multi-page: each page inherits the other keys (kicker, underline...) and all pages
 use the same body size (the smallest that fits every page). "last_bold" applies per page.
 Sizes are fitted automatically: the text block is as large as fits inside
@@ -43,6 +45,20 @@ F_STRONG = str(F / "Paperlogy-6SemiBold.ttf")   # *label* and last line
 WHITE, GREY = (246, 246, 246), (200, 200, 200)
 RED, YEL = (255, 84, 84), (255, 214, 10)
 X0, X1, TOP, BOTTOM = 90, 990, 430, 1600
+MARK = None   # (box colour, text colour): [word] drawn as a highlighter box instead of red text
+BGCOL = (0, 0, 0)
+THEMES = {   # bg, title, body, [ ] colour, {{ }} colour, marker box/text
+    "dark":   ((0, 0, 0), (246, 246, 246), (200, 200, 200), (255, 84, 84), (255, 214, 10), ((255, 214, 10), (12, 12, 12))),
+    "light":  ((243, 239, 231), (28, 28, 30), (88, 86, 84), (226, 96, 44), (226, 96, 44), ((226, 96, 44), (255, 255, 255))),
+    "orange": ((226, 92, 46), (255, 255, 255), (255, 228, 214), (255, 240, 120), (255, 240, 120), ((255, 255, 255), (226, 92, 46))),
+    "yellow": ((255, 214, 10), (18, 18, 18), (58, 52, 30), (18, 18, 18), (18, 18, 18), ((18, 18, 18), (255, 214, 10))),
+}
+
+
+def set_theme(name, mark=False):
+    global WHITE, GREY, RED, YEL, MARK, BGCOL
+    bg, WHITE, GREY, RED, YEL, mk = THEMES[name]
+    BGCOL, MARK = bg, (mk if mark else None)
 
 
 def runs(line):
@@ -64,11 +80,19 @@ def width(d, line, font, strong):
 
 
 def draw_line(d, x, y, line, font, strong, base, alpha=1.0):
+    def mix(c):   # fade from the page background, not from black
+        return tuple(int(b + (v - b) * alpha) for v, b in zip(c, BGCOL))
     for t, col, b in runs(line):
         f = strong if b else font
-        c = tuple(int(v * alpha) for v in (col or base))
-        d.text((x, y), t, font=f, fill=c)
-        x += d.textlength(t, font=f)
+        w = d.textlength(t, font=f)
+        if MARK and col == RED:
+            pad = int(f.size * 0.12)
+            top, bot = y + int(f.size * 0.12), y + int(f.size * 1.12)
+            d.rectangle((x - pad, top, x + w + pad, bot), fill=mix(MARK[0]))
+            d.text((x, y), t, font=f, fill=mix(MARK[1]))
+        else:
+            d.text((x, y), t, font=f, fill=mix(col or base))
+        x += w
 
 
 def brand(im, sub=""):
@@ -98,7 +122,7 @@ def fit(spec):
     blocks = [b.split("\n") for b in spec["blocks"]]
     last_bold = spec.get("last_bold", True)
     for bs in range(spec.get("max_body", 64), 29, -2):
-        ts = min(spec.get("max_title", 132), int(bs * 2.3))
+        ts = min(spec.get("max_title", 132), int(bs * 2.3)) if blocks else spec.get("max_title", 200)
         fb, fs = ImageFont.truetype(F_BODY, bs), ImageFont.truetype(F_STRONG, bs)
         while ts > bs:  # shrink title until its widest line fits
             ft = ImageFont.truetype(F_TITLE, ts)
@@ -111,7 +135,7 @@ def fit(spec):
             continue
         th, lh = int(ts * 1.2), int(bs * 1.55)
         kh = int(ts * 0.62) if spec.get("kicker") else 0
-        h = kh + th * len(tlines) + int(bs * 1.6) + sum(lh * len(b) for b in blocks) + int(bs * 0.75) * (len(blocks) - 1)
+        h = kh + th * len(tlines) + (int(bs * 1.6) + sum(lh * len(b) for b in blocks) + int(bs * 0.75) * (len(blocks) - 1) if blocks else 0)
         if h <= BOTTOM - TOP:
             break
     else:
@@ -142,7 +166,7 @@ def fit(spec):
 def background(spec, folder):
     src = spec.get("bg")
     if not src:
-        return Image.new("RGB", (W, H), (0, 0, 0))
+        return Image.new("RGB", (W, H), BGCOL)
     if src.startswith("http"):
         cache = ROOT / ".cache"
         cache.mkdir(exist_ok=True)
@@ -190,20 +214,32 @@ def main():
         subs = [{**{k: v for k, v in spec.items() if k != "pages"}, **pg} for pg in pages]
         for sp in subs:
             fit(sp)
-        mb = min(sp["_bs"] for sp in subs)
+        mb = min(sp["_bs"] for sp in subs if sp.get("blocks"))
         hs = []
         for sp in subs:
             sp["max_body"] = mb
             fit(sp)
-            hs.append(sp["_h"])
-        top = TOP + (BOTTOM - TOP - max(hs)) // 2   # same top on every page: no jumping
-        page_items = [fit({**sp, "_top": top}) for sp in subs]
+            if not sp.get("hero"):
+                hs.append(sp["_h"])
+        top = TOP + (BOTTOM - TOP - max(hs or [0])) // 2   # same top on every normal page: no jumping
+        page_data = []
+        for sp in subs:
+            set_theme(sp.get("theme", "dark"), sp.get("mark", False))
+            if sp.get("bg"):
+                bgi = background(sp, folder)
+            else:
+                bgi = Image.new("RGB", (W, H), BGCOL)
+            if sp.get("brand", True):
+                brand(bgi, sp.get("brand_sub", ""))
+            its = fit(sp if sp.get("hero") else {**sp, "_top": top})
+            page_data.append((sp.get("theme", "dark"), sp.get("mark", False), bgi, its))
         spec["static"] = True
     else:
+        set_theme(spec.get("theme", "dark"), spec.get("mark", False))
         items = fit(spec)
     global BG
     BG = background(spec, folder)
-    if spec.get("brand", True):
+    if spec.get("brand", True) and not pages:
         brand(BG, spec.get("brand_sub", ""))
     static = spec.get("static", True)
     if pages:
@@ -227,25 +263,37 @@ def main():
                           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
                           "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     if pages:
-        frames = [render(it, 0, spec) for it in page_items]
-        xf = 0.5
+        def page_frame(k, t):
+            theme, mark, bgi, its = page_data[k]
+            set_theme(theme, mark)
+            im = bgi.copy()
+            d = ImageDraw.Draw(im)
+            for n, (l, f, st, col, y, bi) in enumerate(its):
+                a = max(0.0, min(1.0, (t - n * 0.08) / 0.22))   # lines pop in one after another
+                if a <= 0:
+                    continue
+                yy = y + int((1 - a) ** 2 * 40)
+                draw_line(d, X0, yy, l, f, st, col, a)
+                if spec.get("underline") and bi >= 0:
+                    w = width(d, l, f, st)
+                    uy = yy + int(f.size * 1.22)
+                    d.line((X0, uy, X0 + w, uy), fill=col, width=max(2, f.size // 18))
+            return im
+        finals = [page_frame(k, 99) for k in range(len(page_data))]
         for i in range(int(total * FPS)):
             t = i / FPS
-            k = min(int(t // sec), len(frames) - 1)
+            k = min(int(t // sec), len(page_data) - 1)
             into = t - k * sec
-            if k > 0 and into < xf:   # dip: old page fades to the bare background, then new page fades in
-                h = xf / 2
-                im = Image.blend(frames[k - 1], BG, into / h) if into < h else Image.blend(BG, frames[k], (into - h) / h)
-                p.stdin.write(im.tobytes())
-            else:
-                p.stdin.write(frames[k].tobytes())
+            anim_end = len(page_data[k][3]) * 0.08 + 0.25
+            im = page_frame(k, into) if (k > 0 and into < anim_end) else finals[k]   # page 1 full from frame 1 (hook/thumbnail)
+            p.stdin.write(im.tobytes())
         p.stdin.close()
         p.wait()
-        sheet = Image.new("RGB", (360 * len(frames), 640))
-        for k, f in enumerate(frames):
+        sheet = Image.new("RGB", (360 * len(finals), 640))
+        for k, f in enumerate(finals):
             sheet.paste(f.resize((360, 640)), (360 * k, 0))
         sheet.save(folder / "text_sheet.jpg", quality=88)
-        print(f"{out} {total:.1f}s, {len(frames)} pages")
+        print(f"{out} {total:.1f}s, {len(finals)} pages")
         return
     cache = render(items, 0, spec).tobytes() if static else None
     for i in range(int(total * FPS)):
