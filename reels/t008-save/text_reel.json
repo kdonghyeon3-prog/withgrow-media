@@ -9,6 +9,5 @@
  "duration": 9.0,
  "bg": "bg.jpg",
  "dim": 0.74,
- "underline": true,
- "day": 5
+ "underline": true
 }

@@ -10,6 +10,5 @@
  "static": true,
  "duration": 9.0,
  "bg": "bg.jpg",
- "dim": 0.72,
- "day": 2
+ "dim": 0.72
 }

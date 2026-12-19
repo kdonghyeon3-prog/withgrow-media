@@ -10,6 +10,5 @@
  "duration": 9.0,
  "bg": "bg.jpg",
  "dim": 0.72,
- "underline": true,
- "day": 2
+ "underline": true
 }

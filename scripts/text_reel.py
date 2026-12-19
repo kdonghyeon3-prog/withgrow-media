@@ -13,7 +13,8 @@ Reads <folder>/text_reel.json:
   "title_light_first": true,  # first title line thin, rest bold (henry-style)
   "underline": true,       # thin underline under every body line
   "day": 3,                # series counter -> kicker "오늘의 1% · DAY 003" (unless kicker given)
-  "brand": true            # withgrow__ header (avatar + handle + "매일 1% 성장") at the top (default true)
+  "brand": true,           # withgrow__ header (avatar + handle) at the top (default true)
+  "brand_sub": ""          # optional small line under the handle (default none)
 }
 Sizes are fitted automatically: the text block is as large as fits inside
 x 90..990 and y 340..1540 (above the caption overlay), centered vertically.
@@ -66,7 +67,7 @@ def draw_line(d, x, y, line, font, strong, base, alpha=1.0):
         x += d.textlength(t, font=f)
 
 
-def brand(im):
+def brand(im, sub=""):
     """Post-like header: avatar circle + handle, above the safe box."""
     d = ImageDraw.Draw(im)
     av, x, y = 84, X0, 200
@@ -79,8 +80,11 @@ def brand(im):
     else:
         d.ellipse((x, y, x + av, y + av), fill=(47, 58, 47), outline=(90, 104, 90), width=2)
         d.text((x + av // 2, y + av // 2), "W", font=ImageFont.truetype(F_TITLE, 40), fill=WHITE, anchor="mm")
-    d.text((x + av + 22, y + 6), "withgrow__", font=ImageFont.truetype(F_TITLE, 38), fill=WHITE)
-    d.text((x + av + 22, y + 50), "매일 1% 성장", font=ImageFont.truetype(F_BODY, 28), fill=GREY)
+    if sub:
+        d.text((x + av + 22, y + 6), "withgrow__", font=ImageFont.truetype(F_TITLE, 38), fill=WHITE)
+        d.text((x + av + 22, y + 50), sub, font=ImageFont.truetype(F_BODY, 28), fill=GREY)
+    else:
+        d.text((x + av + 22, y + av // 2), "withgrow__", font=ImageFont.truetype(F_TITLE, 40), fill=WHITE, anchor="lm")
 
 
 def fit(spec):
@@ -179,7 +183,7 @@ def main():
     global BG
     BG = background(spec, folder)
     if spec.get("brand", True):
-        brand(BG)
+        brand(BG, spec.get("brand_sub", ""))
     static = spec.get("static", True)
     if static:
         total = spec.get("duration", 9.0)
