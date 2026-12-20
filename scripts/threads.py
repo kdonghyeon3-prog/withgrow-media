@@ -5,6 +5,7 @@
   python3 -I scripts/threads.py post  <파일> [--dry-run]   글 게시 (파일 내용 = 글, 500자 이내)
   python3 -I scripts/threads.py pending [--days 3]    아직 답글 안 단 댓글 목록 (JSON)
   python3 -I scripts/threads.py reply <댓글ID> <파일> [--dry-run]  댓글에 답글
+  python3 -I scripts/threads.py source <내글ID> <파일> [--dry-run]  내 글에 출처 답글 1개
 
 안전장치:
 - 500자 초과, 빈 글은 거절.
@@ -143,6 +144,23 @@ def cmd_reply(cid, path, dry):
     print("답글 완료", rid, link)
 
 
+def cmd_source(pid, path, dry):
+    """내 글에 출처 답글 1개 (이미 내 답글이 있으면 거절)."""
+    text = read_text(path)
+    my = me()
+    target = call("GET", pid, {"fields": "id,username"})
+    if target.get("username") != my.get("username"):
+        sys.exit("내 글에만 출처 답글을 답니다")
+    for c in conversation(pid):
+        if c.get("username") == my.get("username") and (c.get("replied_to") or {}).get("id") == pid:
+            sys.exit("이미 내 답글이 있습니다")
+    if dry:
+        print(f"dry run: {len(text)}자 출처 답글, 중복 없음")
+        return
+    rid, link = publish({"text": text, "reply_to_id": pid})
+    print("출처 답글 완료", rid, link)
+
+
 def main():
     a = sys.argv[1:]
     if not a:
@@ -157,6 +175,8 @@ def main():
         cmd_pending(int(a[a.index("--days") + 1]) if "--days" in a else 3)
     elif a[0] == "reply" and len(a) == 3:
         cmd_reply(a[1], a[2], dry)
+    elif a[0] == "source" and len(a) == 3:
+        cmd_source(a[1], a[2], dry)
     else:
         sys.exit(__doc__)
 
