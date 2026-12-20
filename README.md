@@ -1,6 +1,6 @@
 # withgrow-media
 
-WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.md`, 브랜드 기준은 `WITHGROW.md`.
+WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.md`, 브랜드 기준은 `WITHGROW.md`, 최상위 목표·법칙은 `INFLUENCE.md`.
 (공개 저장소: 인스타 API가 raw URL로 이미지를 가져감. 토큰·개인정보는 절대 넣지 않음.)
 
 ## 폴더
