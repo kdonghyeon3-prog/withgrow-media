@@ -1,0 +1,89 @@
+{
+  "series": "실행 편",
+  "accent": {
+    "dark": "#C98BFF",
+    "light": "#6B3FB0"
+  },
+  "style": "classic",
+  "slides": [
+    {
+      "type": "cover",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/6943430/pexels-photo-6943430.jpeg?auto=compress&w=1400",
+      "dark": 0.74,
+      "size": 100,
+      "sub": "매일 1% 성장",
+      "title": "목표를 [지키는 사람]은\n이렇게 계획합니다"
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/18542702/pexels-photo-18542702.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "흔한 계획",
+      "title": "'운동해야지'는\n[계획이 아닙니다]",
+      "body": "언제, 어디서가 없으면\n{결국 기분}이 정합니다.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/28107308/pexels-photo-28107308.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "연구",
+      "title": "[94개 실험]이\n말해 준 것",
+      "body": "골비처·시런(2006)이 종합한 결과,\n{'만약-그러면' 계획}을 더한 쪽이\n목표를 더 잘 이뤘습니다.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/29460199/pexels-photo-29460199.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "방법",
+      "title": "만약 [언제·어디서]면,\n나는 이걸 한다",
+      "body": "상황을 미리 정해 두면\n{고민할 틈 없이} 시작하게 됩니다.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/7014297/pexels-photo-7014297.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "예시 1",
+      "title": "만약 [집에 오면],\n운동복부터 입는다",
+      "body": "운동을 정하지 말고\n{시작 동작}을 정하세요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/6943446/pexels-photo-6943446.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "예시 2",
+      "title": "만약 [폰을 집으면],\n오늘 할 일 1개를 본다",
+      "body": "나쁜 습관의 순간을\n{좋은 행동의 신호}로 바꾸세요.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/5240096/pexels-photo-5240096.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "막힐 때",
+      "title": "만약 [하기 싫으면],\n딱 5분만 한다",
+      "body": "핑계가 나올 순간까지\n{미리 정해 두는 것}이 핵심입니다.",
+      "y": 330
+    },
+    {
+      "type": "body",
+      "theme": "dark",
+      "photo": "https://images.pexels.com/photos/5717409/pexels-photo-5717409.jpeg?auto=compress&w=1400",
+      "dark": 0.78,
+      "label": "오늘의 1%",
+      "title": "당신의 '만약-그러면'\n[하나]만 정해 보세요",
+      "y": 330,
+      "cta": "댓글로 남겨 주세요.\n같이 지켜 볼게요."
+    }
+  ]
+}
