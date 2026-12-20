@@ -124,7 +124,7 @@ WithGrow(@withgrow__) = H님의 자기계발·성장 브랜드. 이 저장소는
 
 ## 10. 도구·연결 (기술)
 
-- **인스타 게시**: `python3 -I scripts/publish.py <폴더> [--dry-run] [--reel] [--grid]`. 공개 raw URL(현재 브랜치)로 가져가므로 push 후 게시, raw md5가 로컬과 같은지 확인(`?x=$RANDOM`). 릴스는 기본 그리드 숨김(`share_to_feed=false`). 기록 `posts/log.jsonl`. 캐러셀 예약 `posts/queue.json` → `scripts/daily_post.py`.
+- **인스타 게시**: `python3 -I scripts/publish.py <폴더> [--dry-run] [--reel] [--grid]`. 공개 raw URL(현재 브랜치)로 가져가므로 push 후 게시, raw md5가 로컬과 같은지 확인(`?x=$RANDOM`). 파일을 다시 렌더한 직후엔 브랜치 raw가 몇 분간 옛 파일을 줄 수 있음 → `IG_REF=$(git rev-parse HEAD)`로 커밋 주소를 써서 게시. 릴스는 기본 그리드 숨김(`share_to_feed=false`). 기록 `posts/log.jsonl`. 캐러셀 예약 `posts/queue.json` → `scripts/daily_post.py`.
 - 인스타 API: Meta 앱 `api` + 시스템 사용자 토큰(만료 없음, graph.facebook.com 네트워크 시크릿). 계정 ID 17841451866621881. 확인은 `publish.call('GET', id, {...})`.
 - **스레드**: `scripts/threads.py` (check / post / pending / reply). Meta 앱 `thread` + 사용자 토큰(graph.threads.net 네트워크 시크릿, 60일 만료 → 2027-02-10 교체 알림 예약). 기록 `threads/posted.txt`.
 - **목소리 릴스 편집**: `python3 -I scripts/edit_reel.py <폴더>` + `edit_spec.json` (무음 컷·자막·확대·B롤). 자막은 대본 기준(자유 발화면 H님 말 텍스트 필요). 세부 = `references/reel-guide.md`.
