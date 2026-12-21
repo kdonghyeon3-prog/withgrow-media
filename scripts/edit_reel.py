@@ -21,7 +21,10 @@ edit_spec.json 예:
   "broll": {"2": "https://images.pexels.com/photos/.../...jpeg?w=1400"},
   "drop": [],            # 지울 말 덩어리 번호 (틀린 테이크). 처음엔 비워 두고 보고서를 보고 채움
   "silence_db": -35,     # 이보다 작은 소리는 '말 없음'
-  "min_silence": 0.35    # 이 길이 이상 조용하면 자름
+  "min_silence": 0.35,   # 이 길이 이상 조용하면 자름
+  "hook": "책 많이 읽으면\\n{인생이 정말 바뀔까?}",  # (선택) 첫 hook_sec초 동안 화면 가운데 큰 글자 (그동안 위 제목 박스는 숨김)
+  "hook_sec": 1.8,
+  "progress": true       # (선택) 맨 아래 얇은 진행 바 (강조색)
 }
 자막 타이밍: 말 덩어리 수 == 대본 줄 수면 1:1로 맞추고, 아니면 글자 수 비율로 나눔.
 
@@ -335,6 +338,9 @@ def render(folder, spec):
     sub_font = font("Black", 76)
     subs = [text_image(l, sub_font, accent, 100) for l in lines]
     title = title_image(spec["title"], accent) if spec.get("title") else None
+    hook = text_image(spec["hook"], font("Black", 112), accent, 140, stroke=9) if spec.get("hook") else None
+    hook_sec = spec.get("hook_sec", 1.8)
+    progress = spec.get("progress", False)
 
     srt = []
     for i, ((a, b), l) in enumerate(zip(times, lines)):
@@ -369,8 +375,22 @@ def render(folder, spec):
                 x, y = (W - w) // 2, int((H - h) * 0.42)
                 frame = frame.crop((x, y, x + w, y + h)).resize((W, H), Image.BILINEAR)
         frame = frame.convert("RGBA")
-        if title:
+        in_hook = hook is not None and t < hook_sec
+        if in_hook:
+            # 가운데 큰 훅: 화면을 살짝 어둡게, 끝 0.25초 동안 사라짐
+            fade = min(1.0, (hook_sec - t) / 0.25)
+            frame.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(110 * fade))))
+            hk = hook if fade >= 0.999 else Image.blend(Image.new("RGBA", hook.size, (0, 0, 0, 0)), hook, fade)
+            frame.alpha_composite(hk, ((W - hook.width) // 2, 760 - hook.height // 2))
+        elif title:
             frame.alpha_composite(title, ((W - title.width) // 2, TITLE_Y))
+        if progress and total:
+            bar = Image.new("RGBA", (max(1, int(W * min(1.0, t / total))), 8), accent + (230,))
+            frame.alpha_composite(bar, (0, H - 8))
+        if in_hook:
+            enc.stdin.write(frame.convert("RGB").tobytes())
+            n += 1
+            continue
         # 자막 팝: 0.13초 동안 0.82 -> 1.0
         p = min((t - a) / 0.13, 1.0)
         sc = 0.82 + 0.18 * (1 - (1 - p) ** 3)
