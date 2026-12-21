@@ -1,89 +1,89 @@
 {
-  "series": "연말 편",
-  "accent": {
-    "dark": "#C98BFF",
-    "light": "#6B3FB0"
+ "series": "연말 편",
+ "accent": {
+  "dark": "#C98BFF",
+  "light": "#6B3FB0"
+ },
+ "slides": [
+  {
+   "type": "cover",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/2902747/pexels-photo-2902747.jpeg?auto=compress&w=1400",
+   "dark": 0.74,
+   "size": 100,
+   "sub": "매일 1% 성장",
+   "title": "올해 계획\n[다 망했어도] 괜찮아요"
   },
-  "slides": [
-    {
-      "type": "cover",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/2902747/pexels-photo-2902747.jpeg?auto=compress&w=1400",
-      "dark": 0.74,
-      "size": 100,
-      "sub": "매일 1% 성장",
-      "title": "올해 계획\n[다 망했어도] 괜찮아요"
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/5717409/pexels-photo-5717409.jpeg?auto=compress&w=1400",
-      "dark": 0.78,
-      "label": "올해 초",
-      "title": "1월엔\n[계획이 열 개]였어요",
-      "body": "운동, 독서, 영어, 저축…\n{12월인 지금} 남은 건 거의 없어요.",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/16497539/pexels-photo-16497539.jpeg?auto=compress&w=1400",
-      "dark": 0.78,
-      "label": "예전 같으면",
-      "title": "'또 실패'라며\n[다 버렸을 거예요]",
-      "body": "그리고 1월에\n{똑같은 계획을} 또 세웠겠죠.",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/13846124/pexels-photo-13846124.jpeg?auto=compress&w=1400",
-      "dark": 0.68,
-      "label": "알고 보니",
-      "title": "망한 계획은\n[나 사용설명서]예요",
-      "body": "뭐가 안 맞는지\n{이제는 알잖아요.}",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/8381746/pexels-photo-8381746.jpeg?auto=compress&w=1400",
-      "dark": 0.78,
-      "label": "돌아보기 1",
-      "title": "[오래간 것]\n하나 찾기",
-      "body": "한 달이라도 간 게 있다면\n{그게 나한테 맞는 방식}이에요.",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/36252245/pexels-photo-36252245.jpeg?auto=compress&w=1400",
-      "dark": 0.68,
-      "label": "돌아보기 2",
-      "title": "[금방 멈춘 것]의\n공통점",
-      "body": "너무 컸거나, 시간이 안 정해졌거나.\n{대부분 둘 중 하나}였어요.",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/7501392/pexels-photo-7501392.jpeg?auto=compress&w=1400",
-      "dark": 0.68,
-      "label": "그래서 내년엔",
-      "title": "계획은 [하나만],\n작게",
-      "body": "오래간 방식으로 딱 하나.\n{1월 1일 말고 오늘부터.}",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/8351183/pexels-photo-8351183.jpeg?auto=compress&w=1400",
-      "dark": 0.78,
-      "label": "마지막으로",
-      "title": "올해 망한 계획\n[하나만] 말해 줘요",
-      "y": 330,
-      "cta": "망한 계획 하나,\n댓글로 같이 털어요."
-    }
-  ],
-  "style": "classic"
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/28353120/pexels-photo-28353120.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "올해 초",
+   "title": "1월엔\n[계획이 열 개]였죠",
+   "body": "운동, 독서, 영어, 저축…\n{12월인 지금} 남은 건 거의 없습니다.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/16497539/pexels-photo-16497539.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "흔한 실수",
+   "title": "'또 실패'라며\n[다 버립니다]",
+   "body": "그리고 1월에\n{똑같은 계획을} 또 세웁니다.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/8353689/pexels-photo-8353689.jpeg?auto=compress&w=1400",
+   "dark": 0.68,
+   "label": "진짜 의미",
+   "title": "망한 계획은\n[나 사용설명서]입니다",
+   "body": "뭐가 안 맞는지\n{이제는 압니다.}",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/8381746/pexels-photo-8381746.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "돌아보기 1",
+   "title": "[오래간 것]\n하나 찾기",
+   "body": "한 달이라도 간 게 있다면\n{그게 나한테 맞는 방식}입니다.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/7303688/pexels-photo-7303688.jpeg?auto=compress&w=1400",
+   "dark": 0.68,
+   "label": "돌아보기 2",
+   "title": "[금방 멈춘 것]의\n공통점",
+   "body": "너무 컸거나, 시간이 안 정해졌거나.\n{대부분 둘 중 하나}입니다.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/7501392/pexels-photo-7501392.jpeg?auto=compress&w=1400",
+   "dark": 0.68,
+   "label": "그래서 내년엔",
+   "title": "계획은 [하나만],\n작게",
+   "body": "오래간 방식으로 딱 하나.\n{1월 1일 말고 오늘부터.}",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/8351183/pexels-photo-8351183.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "마지막으로",
+   "title": "올해 망한 계획\n[하나만] 말해 줘요",
+   "y": 330,
+   "cta": "망한 계획 하나,\n댓글로 같이 털어요."
+  }
+ ],
+ "style": "classic"
 }

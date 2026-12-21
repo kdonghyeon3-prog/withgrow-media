@@ -1,100 +1,100 @@
 {
-  "series": "동기부여 편",
-  "accent": {
-    "dark": "#5CC98E",
-    "light": "#1F7A4D"
+ "series": "동기부여 편",
+ "accent": {
+  "dark": "#5CC98E",
+  "light": "#1F7A4D"
+ },
+ "slides": [
+  {
+   "type": "cover",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/6943446/pexels-photo-6943446.jpeg?auto=compress&w=1400",
+   "dark": 0.8,
+   "size": 100,
+   "sub": "매일 1% 성장",
+   "title": "동기부여 영상\n[그만 보세요]",
+   "focus_y": 0.8
   },
-  "slides": [
-    {
-      "type": "cover",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/6943446/pexels-photo-6943446.jpeg?auto=compress&w=1400",
-      "dark": 0.8,
-      "size": 100,
-      "sub": "매일 1% 성장",
-      "title": "동기부여 영상\n[그만 보세요]",
-      "focus_y": 0.8
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/6940873/pexels-photo-6940873.jpeg?auto=compress&w=1400",
-      "dark": 0.68,
-      "label": "예전의 나",
-      "title": "아침마다\n[동기부여 영상]부터",
-      "body": "보고 나면 가슴이 벅찼어요.\n{그런데 한 게 없었죠.}",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/29460199/pexels-photo-29460199.jpeg?auto=compress&w=1400",
-      "dark": 0.78,
-      "label": "생각해 보면",
-      "title": "요리 영상 100개 봐도\n[요리는 안 늘어요]",
-      "body": "배만 고파지죠.\n{보는 것과 하는 것}은 달라요.",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/4384147/pexels-photo-4384147.jpeg?auto=compress&w=1400",
-      "dark": 0.68,
-      "label": "연구를 보니",
-      "title": "멋진 상상이\n[힘을 빼기도] 해요",
-      "body": "2011년 뉴욕대 연구팀 실험에서\n이상적인 미래를 상상한 사람들은\n{오히려 에너지가 떨어졌어요.}",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/7501392/pexels-photo-7501392.jpeg?auto=compress&w=1400",
-      "dark": 0.68,
-      "label": "왜 그럴까",
-      "title": "머리가 먼저\n[이룬 기분]을 받아요",
-      "body": "그 기분에 만족하면\n{몸은 움직일 이유가} 줄어들어요.",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/8381746/pexels-photo-8381746.jpeg?auto=compress&w=1400",
-      "dark": 0.78,
-      "label": "바꾼 것 1",
-      "title": "영상보다\n[먼저 5분]",
-      "body": "책 펴기든, 운동화 신기든.\n{5분 하고 나서} 보상으로 봐요.",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/1075811/pexels-photo-1075811.jpeg?auto=compress&w=1400",
-      "dark": 0.78,
-      "label": "바꾼 것 2",
-      "title": "멋진 상상 대신\n[막는 것 하나]",
-      "body": "'근데 뭐가 날 막지?'\n{그걸 먼저 치워요.}",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/30349301/pexels-photo-30349301.jpeg?auto=compress&w=1400",
-      "dark": 0.78,
-      "label": "지금의 나",
-      "title": "덜 벅찬데\n[하는 건 늘었어요]",
-      "body": "영상이 시동이 아니라\n{마무리가 됐어요.}",
-      "y": 330
-    },
-    {
-      "type": "body",
-      "theme": "dark",
-      "photo": "https://images.pexels.com/photos/28107308/pexels-photo-28107308.jpeg?auto=compress&w=1400",
-      "dark": 0.78,
-      "label": "마지막으로",
-      "title": "오늘 먼저 할 [5분],\n뭐로 할래요?",
-      "y": 330,
-      "cta": "먼저 할 5분,\n댓글로 남겨 주세요."
-    }
-  ],
-  "style": "classic"
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/6940873/pexels-photo-6940873.jpeg?auto=compress&w=1400",
+   "dark": 0.68,
+   "label": "흔한 장면",
+   "title": "아침마다\n[동기부여 영상]부터",
+   "body": "보고 나면 가슴이 벅찹니다.\n{그런데 한 게 없습니다.}",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/29460199/pexels-photo-29460199.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "생각해 보면",
+   "title": "요리 영상 100개 봐도\n[요리는 안 늘어요]",
+   "body": "배만 고파지죠.\n{보는 것과 하는 것}은 다릅니다.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/4384147/pexels-photo-4384147.jpeg?auto=compress&w=1400",
+   "dark": 0.68,
+   "label": "연구를 보니",
+   "title": "멋진 상상이\n[힘을 빼기도] 합니다",
+   "body": "2011년 뉴욕대 연구팀 실험에서\n이상적인 미래를 상상한 사람들은\n{오히려 에너지가 떨어졌습니다.}",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/7501392/pexels-photo-7501392.jpeg?auto=compress&w=1400",
+   "dark": 0.68,
+   "label": "왜 그럴까",
+   "title": "머리가 먼저\n[이룬 기분]을 받습니다",
+   "body": "그 기분에 만족하면\n{몸은 움직일 이유가} 줄어듭니다.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/8381746/pexels-photo-8381746.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "방법 1",
+   "title": "영상보다\n[먼저 5분]",
+   "body": "책 펴기든, 운동화 신기든.\n{5분 하고 나서} 보상으로 보세요.",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/1075811/pexels-photo-1075811.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "방법 2",
+   "title": "멋진 상상 대신\n[막는 것 하나]",
+   "body": "'근데 뭐가 날 막지?'\n{그걸 먼저 치우세요.}",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/30349301/pexels-photo-30349301.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "정돈 vs 나아짐",
+   "title": "보는 건 정돈,\n[하는 게] 나아짐입니다",
+   "body": "영상은 시동이 아니라\n{마무리가 되어야 합니다.}",
+   "y": 330
+  },
+  {
+   "type": "body",
+   "theme": "dark",
+   "photo": "https://images.pexels.com/photos/28107308/pexels-photo-28107308.jpeg?auto=compress&w=1400",
+   "dark": 0.78,
+   "label": "마지막으로",
+   "title": "오늘 먼저 할 [5분],\n뭐로 할래요?",
+   "y": 330,
+   "cta": "먼저 할 5분,\n댓글로 남겨 주세요."
+  }
+ ],
+ "style": "classic"
 }
