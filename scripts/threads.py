@@ -39,6 +39,10 @@ def call(method, path, params=None):
                 return json.load(r)
         except urllib.error.HTTPError as e:
             body = e.read().decode()[:500]
+            # 4279009 = 방금 만든 글이 아직 서버에 안 퍼짐(게시 안 된 상태) → 기다렸다 다시
+            if "4279009" in body and attempt < 3:
+                time.sleep(20)
+                continue
             if e.code >= 500 and attempt < 3:
                 time.sleep(2 ** attempt * 3)
                 continue
