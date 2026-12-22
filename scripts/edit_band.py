@@ -4,7 +4,7 @@ python3 -I scripts/edit_band.py <폴더> --raw <원본 폴더> --out <결과.mp4
 폴더의 band_spec.json을 읽음. 원본 영상은 공개 저장소에 넣지 않음(--raw로 바깥 경로 지정).
 
 spec: title(고정 제목), hook([큰 제목 줄]), clips{이름: 파일명}, crop_top, grade{이름: ffmpeg 필터}(선택), end{lines, small, sec},
- segs[{c, a, b, ko, en, gap, vmin, vmax}]  ko가 없으면 앞 자막이 이어짐. ko의 _말_ = 밑줄, *전체* = 굵게. gap = 뒤에 남길 쉬는 시간(초), vmin/vmax = 화면으로 쓸 원본 구간 한계
+ segs[{c, a, b, ko, en, gap, vmin, vmax}]  ko가 없으면 앞 자막이 이어짐. plain:true = 제목·그래픽 없이 목소리와 자막만. ko의 _말_ = 밑줄, *전체* = 굵게. gap = 뒤에 남길 쉬는 시간(초), vmin/vmax = 화면으로 쓸 원본 구간 한계
  gfx[{type, from, to, ...}]    from/to = segs 번호(포함). type: list, bars, black, word, phone, flow, check, versus
 """
 import json, os, re, subprocess, sys, tempfile
@@ -266,9 +266,14 @@ def _frame(spec, S, total, t, caps):
     M = np.float32([[W / cw, 0, -x0 * W / cw], [0, W / cw, -y0 * W / cw]])
     fr[BY:BY + BH] = cv2.warpAffine(im, M, (W, BH), flags=cv2.INTER_AREA)[:, :, ::-1]
     black = False
-    for g in spec["gfx"]:
+    for g in spec.get("gfx", []):
         black = draw_gfx(fr, g, S, t) or black
     if black:
+        return fr
+    if spec.get("plain"):                            # 자연스러운 편집: 제목·그래픽 없이 자막만 (H님, 2026-12-22)
+        sub = next((x for x in reversed(S) if x["on"] - .04 <= t and "ko" in x), None)
+        if sub:
+            center(fr, sub["ko"], "s", 66, 1282, ease((t - sub["on"] + .04) / .12) if sub["i"] else 1)
         return fr
     hk = S[spec.get("hook_until", 0)]["t1"]          # 첫 화면 큰 제목 → 고정 제목
     p = ease((t - hk) / .35)
