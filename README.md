@@ -31,6 +31,7 @@ WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.m
 **릴스 만들기**
 - `edit_band.py` — H님 목소리 릴스 편집 (지금 기본, `band_spec.json`)
 - `motion_reel.js` — 움직이는 그래픽 릴스 (`motion.html`, `node`로 실행)
+- `voice.py` — 그래픽 릴스에 넣는 AI 목소리 (`voice.json`)
 - `text_reel.py` — (멈춤) 글 릴스 "매일 1% 성장" (`text_reel.json`)
 - `edit_reel.py` — H님 촬영본 편집 (`edit_spec.json`)
 - `motion_gfx.py` — 릴스용 모션 그래픽
