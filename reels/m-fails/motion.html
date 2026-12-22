@@ -1,0 +1,6 @@
+<div class=T id=h style="top:235px;font-size:92px">다들<br>마지막 한 칸만 봅니다</div>
+<div class=a id=g style="left:75px;right:75px;top:560px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px 8px"></div>
+<div class=T id=e style="top:1300px;font-size:76px">지금 몇 번째 칸입니까?</div>
+<script>for(let i=0;i<48;i++)$('#g').innerHTML+='<span style="font-size:60px;font-weight:'+(i==47?800:600)+';text-align:center;border-radius:14px;line-height:72px">'+(i==47?'됨':'실패')+'</span>';
+const d=[...document.querySelectorAll('#g span')];window.DUR=8.6;const at=i=>i<4?0:i==47?5.6:.4+4.1*Math.pow((i-3)/43,.8);window.TICKS=d.map((_,i)=>[at(i),i==47?1:i<4?0:.28]);
+window.R=t=>{d.forEach((x,i)=>{const p=t-at(i),on=p>=0;x.style.opacity=on?1:0;if(i==47){x.style.background='#fff';x.style.color='#000';x.style.transform='scale('+(1+.9*Math.exp(-p*7))+')'}else x.style.color=p<.18&&i>3?'#fff':'#5c5c5c'});show('#e',ease((t-6.5)/.4))}</script>

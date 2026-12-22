@@ -1,0 +1,8 @@
+<div class=T id=h style="top:250px;font-size:96px">당신의 올해입니다</div>
+<div class=T id=n style="top:400px;font-size:190px;line-height:1.1"></div>
+<div class=a id=g style="left:75px;width:930px;top:660px;display:flex;flex-wrap:wrap;gap:12px 13.2px"></div>
+<div class=T id=e style="top:1235px;font-size:80px">하나는<br>끝낼 수 있습니다</div>
+<script>for(let i=0;i<365;i++)$('#g').innerHTML+='<i style="width:25px;height:25px;border-radius:50%;background:#fff"></i>';
+const d=[...document.querySelectorAll('#g i')];window.DUR=9.5;window.TICKS=[];for(let i=0;i<30;i++)TICKS.push([.9+4.6*Math.pow(i/29,.75),.12]);TICKS.push([5.6,.9]);TICKS.push([6.7,.7]);
+window.R=t=>{const k=Math.round(356*Math.pow(cl((t-.9)/4.7),1.35));d.forEach((x,i)=>{const off=i<k;x.style.background=off?'#2c2c2c':'#fff';x.style.boxShadow=(!off&&t>5.6)?'0 0 '+(16+8*Math.sin(t*5))+'px #fff':'none'});
+$('#n').textContent=365-k+'일';$('#h').textContent=t<5.6?'당신의 올해입니다':'남은 올해입니다';show('#e',ease((t-6.7)/.4))}</script>

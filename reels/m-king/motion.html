@@ -1,0 +1,7 @@
+<div class=T id=h style="top:235px;font-size:104px">왕도<br><u>한 칸씩</u> 움직입니다</div>
+<div class=T id=e style="top:235px;font-size:104px">그런데 결국<br><u>끝까지 갑니다</u></div>
+<svg class=a style="left:135px;top:610px" width=810 height=810 viewBox="0 0 800 800"><g id=b></g><g id=k fill=#fff stroke=#000 stroke-width=3 stroke-linejoin=round><path d="M44 8h12v12h12v12H56v14H44V32H32V20h12z"/><path d="M50 40c-26 0-34 14-26 26l8 14h36l8-14c8-12 0-26-26-26z"/><path d="M26 82h48l6 12H20z"/></g></svg>
+<script>let s='';for(let r=0;r<8;r++)for(let c=0;c<8;c++)s+='<rect id="q'+r+c+'" x="'+c*100+'" y="'+r*100+'" width="100" height="100" fill="'+((r+c)%2?'#1c1c1c':'#3a3a3a')+'"/>';$('#b').innerHTML=s;
+const C=[3,3,4,4,4,3,3,4],S=.62,T0=.8;window.DUR=8.6;window.TICKS=[...Array(7)].map((_,i)=>[T0+i*S+.2,i==6?.95:.6]);
+window.R=t=>{let x=C[0],y=7;for(let i=0;i<7;i++){const p=ease((t-T0-i*S)/.28);x+=(C[i+1]-C[i])*p;y-=p;$('#q'+(7-i)+C[i]).setAttribute('fill',t>T0+i*S?'#8a8a8a':((7-i+C[i])%2?'#1c1c1c':'#3a3a3a'))}
+$('#k').setAttribute('transform','translate('+x*100+' '+y*100+')');const z=T0+6*S+.5;show('#h',1-cl((t-z)/.2));show('#e',cl((t-z-.2)/.3))}</script>
