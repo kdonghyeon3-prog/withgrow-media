@@ -4,7 +4,7 @@ python3 -I scripts/edit_band.py <폴더> --raw <원본 폴더> --out <결과.mp4
 폴더의 band_spec.json을 읽음. 원본 영상은 공개 저장소에 넣지 않음(--raw로 바깥 경로 지정).
 
 spec: title(고정 제목), hook([큰 제목 줄]), clips{이름: 파일명}, crop_top, grade{이름: ffmpeg 필터}(선택), end{lines, small, sec},
- segs[{c, a, b, ko, en, gap}]  ko가 없으면 앞 자막이 이어짐. ko의 _말_ = 밑줄, *전체* = 굵게. gap = 뒤에 남길 쉬는 시간(초)
+ segs[{c, a, b, ko, en, gap, vmin, vmax}]  ko가 없으면 앞 자막이 이어짐. ko의 _말_ = 밑줄, *전체* = 굵게. gap = 뒤에 남길 쉬는 시간(초), vmin/vmax = 화면으로 쓸 원본 구간 한계
  gfx[{type, from, to, ...}]    from/to = segs 번호(포함). type: list, bars, black, flow, check, versus
 """
 import json, os, re, subprocess, sys, tempfile
@@ -196,11 +196,15 @@ def frame(spec, S, total, t, caps, mid):
         return fr
     s = next(x for x in S if t < x["t1"])
     st = s["src"] + (t - s["t0"])
+    st = min(max(st, s.get("vmin", 0)), s.get("vmax", 1e9))   # 녹화 버튼 누르는 손 등은 화면만 멈춰서 가림
     cap = caps[s["c"]]
     want = int(round(st * FPS))
-    if cap[1] != want - 1:
+    if cap[1] == want:
+        ok, im = False, None
+    elif cap[1] != want - 1:
         cap[0].set(cv2.CAP_PROP_POS_FRAMES, want)
-    ok, im = cap[0].read()
+    if cap[1] != want:
+        ok, im = cap[0].read()
     cap[1] = want
     if ok:
         cap[2] = im
