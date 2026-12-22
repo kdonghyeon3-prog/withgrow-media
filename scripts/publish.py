@@ -52,8 +52,8 @@ def main():
     caption = open(os.path.join(folder, "caption.txt"), encoding="utf-8").read().strip()
     rel = os.path.relpath(folder).replace(os.sep, "/")
     urls = [RAW + rel + "/" + os.path.basename(p) for p in imgs]
-    if not 2 <= len(urls) <= 20:
-        sys.exit(f"need 2-20 images, got {len(urls)}")
+    if not 1 <= len(urls) <= 20:
+        sys.exit(f"need 1-20 images, got {len(urls)}")
     accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"})["data"]
     acct = next(a for a in accts if a.get("username") == "withgrow__")
     uid = acct["id"]
@@ -65,13 +65,16 @@ def main():
     if dry:
         print("dry run: stop before creating containers")
         return
-    kids = []
-    for u in urls:
-        c = call("POST", f"{uid}/media", {"image_url": u, "is_carousel_item": "true"})
-        kids.append(c["id"])
-    for k in kids:
-        wait_ready(k)
-    car = call("POST", f"{uid}/media", {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": caption})
+    if len(urls) == 1:  # 한 장짜리 게시물
+        car = call("POST", f"{uid}/media", {"image_url": urls[0], "caption": caption})
+    else:
+        kids = []
+        for u in urls:
+            c = call("POST", f"{uid}/media", {"image_url": u, "is_carousel_item": "true"})
+            kids.append(c["id"])
+        for k in kids:
+            wait_ready(k)
+        car = call("POST", f"{uid}/media", {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": caption})
     wait_ready(car["id"])
     pub = call("POST", f"{uid}/media_publish", {"creation_id": car["id"]})
     link = call("GET", pub["id"], {"fields": "permalink"}).get("permalink")

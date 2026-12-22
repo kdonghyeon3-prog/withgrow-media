@@ -3,6 +3,7 @@
 python3 -I scripts/photo_deck.py <폴더> [<폴더> ...]
 <폴더>/deck.json = {"slides":[{"photo":"<Pexels 번호>","pos":"50% 50%","dark":0.5,"gray":false,
   "top":480,"big":"큰 문장<br><u>강조</u>","size":96,"small":"작은 설명","blur":[x,y,w,h]}, {"html":"<직접 쓴 카드>"}]}
+- fit = "auto 78%" 처럼 주면 사진을 작게 아래에 두고 위쪽은 검게(글자리). 한 장짜리 게시물은 slides 1개.
 - photo 없으면 검은 배경. dark = 검은 막 진하기(표지 0.35~0.5, 안쪽 0.6~0.75). blur = 번호판·얼굴을 가릴 자리(사진 크기 대비 0~1).
 - 사진은 images.pexels.com 에서 받음. caption.txt / first_comment.txt 는 따로 씀.
 """
@@ -33,7 +34,8 @@ def card(d, s):
     h = ""
     if s.get("photo"):
         k = s.get("dark", .5); g = "filter:grayscale(1);" if s.get("gray") else ""
-        h = (f'<div style="position:absolute;inset:0;{g}background:url({photo(d, s)}) {s.get("pos", "50% 50%")}/cover"></div>'
+        m = "-webkit-mask:linear-gradient(transparent 22%,#000 42%)" if s.get("fit") else ""
+        h = (f'<div style="position:absolute;inset:0;{g}background:url({photo(d, s)}) {s.get("pos", "50% 50%")}/{s.get("fit", "cover")} no-repeat;{m}"></div>'
              f'<div style="position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,{k}),rgba(0,0,0,{k}) 62%,rgba(0,0,0,{max(k, .88)}))"></div>')
     sm = f'<div style="font-size:48px;font-weight:500;line-height:1.5;margin-top:38px;color:#dedede">{s["small"]}</div>' if s.get("small") else ""
     return h + (f'<div style="position:absolute;left:70px;right:70px;top:{s.get("top", 440)}px;text-align:center;text-shadow:0 2px 26px rgba(0,0,0,.55)">'

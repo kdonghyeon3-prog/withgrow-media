@@ -57,9 +57,25 @@
  },
  {
   "date": "2026-12-23",
+  "time": "09:47",
+  "folder": "carousels/one-king",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-23",
   "time": "12:47",
   "folder": "carousels/dyson-v1",
   "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-23",
+  "time": "12:47",
+  "folder": "carousels/one-excuse",
+  "type": "image",
   "approved": true,
   "posted": null
  },
@@ -73,6 +89,14 @@
  },
  {
   "date": "2026-12-23",
+  "time": "15:47",
+  "folder": "carousels/one-talent",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-23",
   "time": "18:47",
   "folder": "carousels/receipt-v1",
   "type": "carousel",
@@ -81,9 +105,25 @@
  },
  {
   "date": "2026-12-23",
+  "time": "18:47",
+  "folder": "carousels/one-after",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-23",
   "time": "21:47",
   "folder": "carousels/gutter-v1",
   "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-23",
+  "time": "21:47",
+  "folder": "carousels/one-ready",
+  "type": "image",
   "approved": true,
   "posted": null
  },
@@ -97,9 +137,25 @@
  },
  {
   "date": "2026-12-24",
+  "time": "09:47",
+  "folder": "carousels/one-heavy",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-24",
   "time": "12:47",
   "folder": "carousels/pool-v1",
   "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-24",
+  "time": "12:47",
+  "folder": "carousels/one-history",
+  "type": "image",
   "approved": true,
   "posted": null
  },
@@ -113,6 +169,14 @@
  },
  {
   "date": "2026-12-24",
+  "time": "15:47",
+  "folder": "carousels/one-quiet",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-24",
   "folder": "carousels/yearend-v1",
   "type": "carousel",
   "approved": true,
@@ -121,9 +185,25 @@
  },
  {
   "date": "2026-12-24",
+  "time": "18:47",
+  "folder": "carousels/one-real",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-24",
   "time": "21:47",
   "folder": "carousels/party-v1",
   "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "2026-12-24",
+  "time": "21:47",
+  "folder": "carousels/one-ahead",
+  "type": "image",
   "approved": true,
   "posted": null
  },
