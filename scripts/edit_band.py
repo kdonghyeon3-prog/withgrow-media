@@ -77,6 +77,14 @@ def center(fr, t, w, s, y, op=1, col=(255, 255, 255)):
     put(fr, a, (W - a.shape[1]) / 2, y, op)
 
 
+def brand(fr, op=1):
+    """아래 고정 표시: withgrow 위드그로우 (H님, 2026-12-22)."""
+    a, b = text("withgrow", "b", 58), text("위드그로우", "r", 42, (165, 165, 165))
+    x = (W - a.shape[1] - b.shape[1] - 16) / 2
+    put(fr, a, x, 1512, op)
+    put(fr, b, x + a.shape[1] + 16, 1512 + 15, op)
+
+
 def rect(fr, x0, y0, x1, y1, v, op=1.0):
     if x1 > x0 and op > 0:
         r = fr[int(y0):int(y1), int(x0):int(x1)]
@@ -217,6 +225,13 @@ def draw_gfx(fr, g, S, t):
 
 
 def frame(spec, S, total, t, caps, mid):
+    fr = _frame(spec, S, total, t, caps)
+    if spec.get("brand", True):
+        brand(fr)
+    return fr
+
+
+def _frame(spec, S, total, t, caps):
     fr = np.zeros((H, W, 3), np.uint8)
     end = spec["end"]
     if t >= total:                                   # 끝 화면
