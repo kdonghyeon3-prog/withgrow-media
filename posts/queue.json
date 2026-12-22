@@ -49,23 +49,15 @@
  },
  {
   "date": "2026-12-23",
-  "time": "09:47",
-  "folder": "carousels/car-v1",
-  "type": "carousel",
-  "approved": true,
-  "posted": null
- },
- {
-  "date": "2026-12-23",
-  "time": "09:47",
-  "folder": "carousels/one-king",
+  "time": "12:47",
+  "folder": "carousels/one-ready",
   "type": "image",
   "approved": true,
   "posted": null
  },
  {
   "date": "2026-12-23",
-  "time": "12:47",
+  "time": "18:47",
   "folder": "carousels/dyson-v1",
   "type": "carousel",
   "approved": true,
@@ -73,57 +65,9 @@
  },
  {
   "date": "2026-12-23",
-  "time": "12:47",
-  "folder": "carousels/one-excuse",
-  "type": "image",
-  "approved": true,
-  "posted": null
- },
- {
-  "date": "2026-12-23",
-  "time": "15:47",
-  "folder": "carousels/hotel-v1",
-  "type": "carousel",
-  "approved": true,
-  "posted": null
- },
- {
-  "date": "2026-12-23",
-  "time": "15:47",
-  "folder": "carousels/one-talent",
-  "type": "image",
-  "approved": true,
-  "posted": null
- },
- {
-  "date": "2026-12-23",
-  "time": "18:47",
-  "folder": "carousels/receipt-v1",
-  "type": "carousel",
-  "approved": true,
-  "posted": null
- },
- {
-  "date": "2026-12-23",
-  "time": "18:47",
-  "folder": "carousels/one-after",
-  "type": "image",
-  "approved": true,
-  "posted": null
- },
- {
-  "date": "2026-12-23",
   "time": "21:47",
-  "folder": "carousels/gutter-v1",
+  "folder": "carousels/car-v1",
   "type": "carousel",
-  "approved": true,
-  "posted": null
- },
- {
-  "date": "2026-12-23",
-  "time": "21:47",
-  "folder": "carousels/one-ready",
-  "type": "image",
   "approved": true,
   "posted": null
  },
@@ -162,6 +106,14 @@
  {
   "date": "예비",
   "time": "09:47",
+  "folder": "carousels/one-king",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "예비",
+  "time": "09:47",
   "folder": "carousels/stage-v1",
   "type": "carousel",
   "approved": true,
@@ -171,6 +123,14 @@
   "date": "예비",
   "time": "09:47",
   "folder": "carousels/one-heavy",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "예비",
+  "time": "12:47",
+  "folder": "carousels/one-excuse",
   "type": "image",
   "approved": true,
   "posted": null
@@ -194,6 +154,22 @@
  {
   "date": "예비",
   "time": "15:47",
+  "folder": "carousels/hotel-v1",
+  "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "예비",
+  "time": "15:47",
+  "folder": "carousels/one-talent",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "예비",
+  "time": "15:47",
   "folder": "carousels/cigar-v1",
   "type": "carousel",
   "approved": true,
@@ -210,8 +186,32 @@
  {
   "date": "예비",
   "time": "18:47",
+  "folder": "carousels/receipt-v1",
+  "type": "carousel",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "예비",
+  "time": "18:47",
+  "folder": "carousels/one-after",
+  "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "예비",
+  "time": "18:47",
   "folder": "carousels/one-real",
   "type": "image",
+  "approved": true,
+  "posted": null
+ },
+ {
+  "date": "예비",
+  "time": "21:47",
+  "folder": "carousels/gutter-v1",
+  "type": "carousel",
   "approved": true,
   "posted": null
  },
