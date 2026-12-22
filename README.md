@@ -8,7 +8,7 @@ WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.m
 | 폴더 | 무엇 |
 |---|---|
 | `carousels/` | 캐러셀 게시물 하나 = 폴더 하나 (`NN_NN.jpg`, `caption.txt`, `first_comment.txt`, spec). |
-| `reels/` | 글 릴스 `t0NN-<주제>/` (`text_reel.json` → `reel.mp4`, `reel_caption.txt`) |
+| `reels/` | H님 목소리 릴스 `v0NN-<주제>/`, 움직이는 그래픽 릴스 `m-<이름>/`, (멈춤) 글 릴스 `t0NN-<주제>/` |
 | `threads/` | 스레드 게시 기록 `posted.txt`, H님 대화에서 나온 재료 `from-chat.md` |
 | `posts/` | 캐러셀 예약 `queue.json`, 글 릴스 목록 `text_reel_queue.json`, 게시 기록 `log.jsonl` |
 | `business/` | 사업 기획: 상의할 것(`discussion-agenda.md`), 고민 수집(`voice-of-customer.md`), 챌린지·클럽 기획, 프로필 |
@@ -22,18 +22,22 @@ WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.m
 ## 도구 (`scripts/`, 실행은 항상 `python3 -I scripts/<이름> <폴더>`)
 
 **캐러셀 만들기**
-- `post_card.py` — 스레드 글 화면형 (지금 기본, `post_spec.json`)
+- `photo_deck.py` — 어두운 사진 + 큰 글씨 (지금 기본, `deck.json`, 한 장짜리도)
+- `dark_cards.js` — 검은 카드·그림형 (`cards.json`, `node`로 실행)
+- `post_card.py` — 스레드 글 화면형 (`post_spec.json`)
 - `calm.py` — 절제된 사진형 (`calm_spec.json`)
 - `carousel.py` — 어두운 사진 + 굵은 글씨 classic (`carousel_spec.json`)
 
 **릴스 만들기**
-- `text_reel.py` — 글 릴스 "매일 1% 성장" (`text_reel.json`)
+- `edit_band.py` — H님 목소리 릴스 편집 (지금 기본, `band_spec.json`)
+- `motion_reel.js` — 움직이는 그래픽 릴스 (`motion.html`, `node`로 실행)
+- `text_reel.py` — (멈춤) 글 릴스 "매일 1% 성장" (`text_reel.json`)
 - `edit_reel.py` — H님 촬영본 편집 (`edit_spec.json`)
 - `motion_gfx.py` — 릴스용 모션 그래픽
 
 **게시**
 - `publish.py` — 캐러셀·릴스 게시 (`--dry-run`, `--reel`)
-- `daily_post.py` — `posts/queue.json`의 오늘 캐러셀 게시
+- `daily_post.py` — `posts/queue.json`에서 지금 시간 것 게시 (한 번에 2개까지)
 - `text_reel_post.py` — 글 릴스 무음 자동 게시 (지금은 안 씀: H님이 음악 넣어 직접 게시)
 - `threads.py` — 스레드 check / post / pending / reply
 
