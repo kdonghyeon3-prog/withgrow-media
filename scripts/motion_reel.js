@@ -37,7 +37,7 @@ const lib = `const $=q=>document.querySelector(q),cl=(x,a=0,b=1)=>Math.max(a,Mat
   fs.writeFileSync(`${dir}/.t.raw`, Buffer.from(a.map(x => Math.max(-1, Math.min(1, x))).buffer));
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${dir}/.v.mp4`, '-ss', '4', '-i', `${root}/assets/music/solemn.wav`, '-f', 'f32le', '-ar', '44100', '-ac', '1', '-i', `${dir}/.t.raw`,
     ...(voiced ? ['-i', `${dir}/voice.wav`] : []),
-    '-filter_complex', `[1:a]volume=${voiced ? 0.24 : 0.75},afade=t=in:d=0.3,afade=t=out:st=${D - 1.2}:d=1.2[m];[2:a]volume=${voiced ? 0.45 : 0.8}[k];${voiced ? '[3:a]volume=1.3,apad[v];[m][k][v]amix=3' : '[m][k]amix=2'}:normalize=0,alimiter=limit=0.9[o]`, '-map', '0:v', '-map', '[o]', '-t', String(D), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', `${dir}/reel.mp4`]);
+    '-filter_complex', `[1:a]volume=${voiced ? 0.24 : 0.75},afade=t=in:d=0.3,afade=t=out:st=${D - 1.2}:d=1.2[m];[2:a]volume=${voiced ? 0.45 : 0.8}[k];${voiced ? '[3:a]volume=1.3,apad[v];[m][k][v]amix=3' : '[m][k]amix=2'}:normalize=0,alimiter=limit=0.8:level=disabled[o]`, '-map', '0:v', '-map', '[o]', '-t', String(D), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', `${dir}/reel.mp4`]);
   for (const x of ['.v.mp4', '.t.raw', '.tmp.html']) fs.unlinkSync(`${dir}/${x}`);
   console.log(dir.split('/').pop(), D + '초');
 })();

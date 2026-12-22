@@ -1,7 +1,7 @@
 """그래픽 릴스에 넣을 AI 목소리 (H님, 2026-12-22). 모델 = Supertonic 3 (Supertone 공개 모델), 처음 한 번 자동으로 받음.
 
 python3 -I scripts/voice.py <폴더>
-<폴더>/voice.json = {"sid":0,"speed":1.05,"lines":[{"text":"화면 글과 같은 뜻의 말","gap":0.3,"sid":1,"speed":1.0,"say":"발음이 이상할 때만 읽을 글"}]}
+<폴더>/voice.json = {"sid":6,"speed":1.03,"lines":[{"text":"화면 글과 같은 뜻의 말","gap":0.3,"sid":1,"speed":1.0,"say":"발음이 이상할 때만 읽을 글"}]}
 → <폴더>/voice.wav + voice_times.json([[시작, 끝], ...]). gap = 앞 말이 끝난 뒤 쉬는 시간(초).
 - 특정인의 목소리를 흉내 내지 않음. 게시할 때 캡션에 AI 목소리라고 밝힘.
 """
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     d = sys.argv[1].rstrip("/"); v = json.load(open(f"{d}/voice.json", encoding="utf-8")); s, tts = model()
     out, times, t = [], [], 0.0
     for L in v["lines"]:
-        x, r = say(s, tts, L.get("say", L["text"]), L.get("sid", v.get("sid", 0)), L.get("speed", v.get("speed", 1.0)))
+        x, r = say(s, tts, L.get("say", L["text"]), L.get("sid", v.get("sid", 6)), L.get("speed", v.get("speed", 1.03)))
         x = x * (.12 / max(1e-4, float(np.sqrt(np.mean(x ** 2)))))
         g = L.get("gap", .25); out += [np.zeros(int(g * r), np.float32), x]; t += int(g * r) / r
         times.append([round(t, 3), round(t + len(x) / r, 3)]); t += len(x) / r
