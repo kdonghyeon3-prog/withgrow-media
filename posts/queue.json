@@ -29,13 +29,6 @@
  },
  {
   "date": "2026-12-22",
-  "folder": "carousels/lowday-v1",
-  "type": "carousel",
-  "approved": true,
-  "posted": null
- },
- {
-  "date": "2026-12-23",
   "folder": "carousels/pretend-v1",
   "type": "carousel",
   "approved": true,
@@ -60,6 +53,13 @@
   "folder": "carousels/motivation-v1",
   "type": "carousel",
   "approved": true,
+  "posted": null
+ },
+ {
+  "date": "보류",
+  "folder": "carousels/lowday-v1",
+  "type": "carousel",
+  "approved": false,
   "posted": null
  }
 ]
