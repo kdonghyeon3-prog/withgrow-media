@@ -15,9 +15,9 @@ const cz=(()=>{const x=cl((t-17.3)/2.1);return x*x*(3-2*x)})(),gone=t>17;let i=g
 const f0=cl((t-7.7)/.35)*(1-ease((t-9)/.4)),x=(i<1?390+(X(1)-390)*i:430+i*150-75),y=1390-i*100-hop*55;
 $('#cam').setAttribute('transform','translate('+(-(X(N)-540)*cz)+' '+((1050-Y(N))*cz)+')');
 $('#B').innerHTML='<g transform="translate('+x+' '+y+') rotate('+(-84*f0)+')">'+man('#fff',hop*16,hop>.1?'M0 -196 L48 -230 M0 -196 L-48 -160':gone?'M0 -196 L-66 -232 L-78 -318 M0 -196 L66 -232 L78 -318':'M0 -196 L-34 -118 M0 -196 L34 -118')+'</g>';
-const z=.55*ease((t-2.8)/.4)+.4*ease((t-9.8)/.6)+.42*ease((t-15.1)/.5),n=Math.floor(3*cl((t-3)/1.4)+4*cl((t-10)/1.6)+4*cl((t-15.2)/1.2));
+const z=.55*ease((t-2.8)/.4)+.4*ease((t-9.8)/.6)+.3*ease((t-15.1)/.5),n=Math.floor(3*cl((t-3)/1.4)+4*cl((t-10)/1.6)+4*cl((t-15.2)/1.2));
 $('#A').innerHTML='<g transform="translate(150 1390)">'+man('#000',0,z>.1?'M0 -196 L-62 -236 L-40 -322 M0 -196 L62 -236 L72 -322':'M0 -196 L-34 -118 M0 -196 L34 -118')+'</g>';
 let L='';for(let j=0;j<n;j++)L+='<rect x="26" y="'+(34+j*30)+'" width="16" height="16" fill="none" stroke="#000" stroke-width="3"/><rect x="56" y="'+(38+j*30)+'" width="'+(150-(j*37)%60)+'" height="9" fill="#000"/>';
-$('#pp').innerHTML=z>.01?'<g transform="translate(212 1078) rotate(-5) scale('+z+') translate(-120 -380)"><rect width="240" height="380" rx="8" fill="#fff"/>'+L+'</g>':'';
+$('#pp').innerHTML=z>.01?'<g transform="translate(222 1078) rotate(-5) scale('+z+') translate(-120 -380)"><rect width="240" height="380" rx="8" fill="#fff"/>'+L+'</g>':'';
 const D=cl((t-20.2)/.35);$('#dk').style.opacity=D;$('#e').style.opacity=cl((t-20.6)/.3)};
 </script>
