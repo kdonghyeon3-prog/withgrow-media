@@ -5,7 +5,7 @@ python3 -I scripts/edit_band.py <폴더> --raw <원본 폴더> --out <결과.mp4
 
 spec: title(고정 제목), hook([큰 제목 줄]), clips{이름: 파일명}, crop_top, grade{이름: ffmpeg 필터}(선택), end{lines, small, sec},
  segs[{c, a, b, ko, en, gap, vmin, vmax}]  ko가 없으면 앞 자막이 이어짐. ko의 _말_ = 밑줄, *전체* = 굵게. gap = 뒤에 남길 쉬는 시간(초), vmin/vmax = 화면으로 쓸 원본 구간 한계
- gfx[{type, from, to, ...}]    from/to = segs 번호(포함). type: list, bars, black, flow, check, versus
+ gfx[{type, from, to, ...}]    from/to = segs 번호(포함). type: list, bars, black, word, phone, flow, check, versus
 """
 import json, os, re, subprocess, sys, tempfile
 from multiprocessing import Pool
@@ -88,6 +88,28 @@ def ease(p):
     return 1 - (1 - p) ** 3
 
 
+def phone(off):
+    w, h, k = 272, 540, 2
+    im = Image.new("RGBA", (w * k, h * k), (255, 255, 255, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w * k - 1, h * k - 1], 40 * k, fill=(240, 240, 240, 255))
+    d.rounded_rectangle([6 * k, 6 * k, (w - 6) * k, (h - 6) * k], 34 * k, fill=(16, 16, 16, 255))
+    scr = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    e = ImageDraw.Draw(scr)
+    for i in range(off // 250 - 1, off // 250 + 4):
+        y = i * 250 - off + 34
+        e.ellipse([24 * k, y * k, 50 * k, (y + 26) * k], fill=(150, 150, 150, 255))
+        e.rounded_rectangle([60 * k, (y + 8) * k, (130 + i * 37 % 60) * k, (y + 18) * k], 5 * k, fill=(110, 110, 110, 255))
+        v = 58 + i * 29 % 50
+        e.rounded_rectangle([20 * k, (y + 38) * k, (w - 20) * k, (y + 226) * k], 12 * k, fill=(v, v, v, 255))
+    m = Image.new("L", im.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([6 * k, 6 * k, (w - 6) * k, (h - 6) * k], 34 * k, fill=255)
+    m = Image.fromarray(np.minimum(np.asarray(m), np.asarray(scr)[..., 3]))
+    im.paste(scr, (0, 0), m)
+    d.rounded_rectangle([(w / 2 - 34) * k, 16 * k, (w / 2 + 34) * k, 32 * k], 8 * k, fill=(0, 0, 0, 255))
+    return np.asarray(im.resize((w, h), Image.LANCZOS))
+
+
 def plan(spec):
     t, out = 0.0, []
     for i, s in enumerate(spec["segs"]):
@@ -108,11 +130,13 @@ def draw_gfx(fr, g, S, t):
     k = g["type"]
     if k == "black":
         rect(fr, 0, 0, W, H, 0)
-        y = H / 2 - 95 - 70 * (len(g["lines"]) - 1)
-        for n, l in enumerate(g["lines"]):
-            center(fr, l, "b", 98, y + n * 140, fade)
+        L = g["lines"]
+        y = H / 2 - 95 - 70 * (len(L) - 1)
+        for n, l in enumerate(L):                    # 줄 = "글" 또는 ["글", 나타날 seg 번호]
+            l, o = (l, fade) if isinstance(l, str) else (l[0], ease((t - on(l[1])) / .25))
+            center(fr, l, "b", 98, y + n * 140, o)
         return True
-    if k in ("list", "check", "versus", "flow"):
+    if k in ("list", "check", "versus", "flow", "word", "phone"):
         rect(fr, 0, BY, W, BY + BH, 10, g.get("dim", .74) * fade)
     if k == "list":
         L = g["items"]
@@ -121,6 +145,14 @@ def draw_gfx(fr, g, S, t):
         for n, (txt, i) in enumerate(L):
             p = ease((t - on(i)) / .3)
             put(fr, text(txt, "s", 62), g.get("x", 150), y + n * lh + (1 - p) * 16, p * fade)
+    elif k == "word":                                # 띠 안에 큰 글자 한두 줄
+        L = g["lines"]
+        for n, l in enumerate(L):
+            center(fr, l, "b", 92, BY + BH / 2 - 75 - 66 * (len(L) - 1) + n * 132, fade)
+    elif k == "phone":                               # 휙휙 넘기는 휴대폰
+        q = t - t0
+        a = phone(int(((int(q / .55) + ease((q % .55) / .4)) * 250)))
+        put(fr, a, (W - a.shape[1]) / 2, BY + (BH - a.shape[0]) / 2 + (1 - fade) * 24, fade)
     elif k == "bars":
         rect(fr, 0, BY, W, BY + BH, 18, fade)
         x0, x1 = 110, W - 110
