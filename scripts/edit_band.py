@@ -5,7 +5,8 @@ python3 -I scripts/edit_band.py <폴더> --raw <원본 폴더> --out <결과.mp4
 
 spec: title(고정 제목), hook([큰 제목 줄]), clips{이름: 파일명}, crop_top, grade{이름: ffmpeg 필터}(선택), end{lines, small, sec},
  segs[{c, a, b, ko, en, gap, vmin, vmax}]  ko가 없으면 앞 자막이 이어짐. plain:true = 제목·그래픽 없이 목소리와 자막만. ko의 _말_ = 밑줄, *전체* = 굵게. gap = 뒤에 남길 쉬는 시간(초), vmin/vmax = 화면으로 쓸 원본 구간 한계
- gfx[{type, from, to, ...}]    from/to = segs 번호(포함). type: list, bars, black, word, phone, flow, check, versus
+ voice(ffmpeg 필터) = 목소리 보정(선택). hook_small = 큰 제목 위 작은 줄.
+ gfx[{type, from, to, ...}]    from/to = segs 번호(포함). type: list, bars, black, word, phone, flow, check, versus, same
 """
 import json, os, re, subprocess, sys, tempfile
 from multiprocessing import Pool
@@ -79,10 +80,10 @@ def center(fr, t, w, s, y, op=1, col=(255, 255, 255)):
 
 def brand(fr, op=1):
     """아래 고정 표시: withgrow 위드그로우 (H님, 2026-12-22)."""
-    a, b = text("withgrow", "b", 58), text("위드그로우", "r", 42, (165, 165, 165))
+    a, b = text("withgrow", "b", 44), text("위드그로우", "r", 32, (165, 165, 165))   # 아래 450px은 인스타 버튼 자리
     x = (W - a.shape[1] - b.shape[1] - 16) / 2
-    put(fr, a, x, 1512, op)
-    put(fr, b, x + a.shape[1] + 16, 1512 + 15, op)
+    put(fr, a, x, 1412, op)
+    put(fr, b, x + a.shape[1] + 16, 1412 + 11, op)
 
 
 def rect(fr, x0, y0, x1, y1, v, op=1.0):
@@ -144,7 +145,7 @@ def draw_gfx(fr, g, S, t):
             l, o = (l, fade) if isinstance(l, str) else (l[0], ease((t - on(l[1])) / .25))
             center(fr, l, "b", 98, y + n * 140, o)
         return True
-    if k in ("list", "check", "versus", "flow", "word", "phone"):
+    if k in ("list", "check", "versus", "flow", "word", "phone", "same"):
         rect(fr, 0, BY, W, BY + BH, 10, g.get("dim", .74) * fade)
     if k == "list":
         L = g["items"]
@@ -153,6 +154,18 @@ def draw_gfx(fr, g, S, t):
         for n, (txt, i) in enumerate(L):
             p = ease((t - on(i)) / .3)
             put(fr, text(txt, "s", 62), g.get("x", 150), y + n * lh + (1 - p) * 16, p * fade)
+    elif k == "same":                                # 열심히 한 것 ✓ / 정작 힘든 것 = 그대로
+        x0, x1 = 120, W - 120
+        for (lab, l, rr, i, y) in (("열심히 한 것", g["did"], None, g["show"], BY + 70), ("정작 힘든 것", g["hard"], "그대로", g["still"], BY + 330)):
+            p = ease((t - on(i)) / .3) * fade
+            put(fr, text(lab, "m", 40, (175, 175, 175)), x0, y, p)
+            put(fr, text(l, "b", 84), x0, y + 62, p)
+            if rr:
+                a = text("_그대로_", "b", 84)
+                put(fr, a, x1 - a.shape[1], y + 62, p)
+            elif p > 0:
+                q, cx, cy = int(255 * p), x1 - 80, y + 92
+                cv2.polylines(fr, [np.int32([[cx, cy + 24], [cx + 26, cy + 50], [cx + 74, cy - 8]])], False, (q,) * 3, 10, cv2.LINE_AA)
     elif k == "word":                                # 띠 안에 큰 글자 한두 줄
         L = g["lines"]
         for n, l in enumerate(L):
@@ -279,7 +292,12 @@ def _frame(spec, S, total, t, caps):
     p = ease((t - hk) / .35)
     if p < 1:
         for n, l in enumerate(spec["hook"]):
-            center(fr, l, "x", 124, 238 + n * 162 - 30 * p, 1 - p)
+            if spec.get("hook_small"):
+                center(fr, l, "x", 112, 306 + n * 144 - 30 * p, 1 - p)
+            else:
+                center(fr, l, "x", 124, 238 + n * 162 - 30 * p, 1 - p)
+        if spec.get("hook_small"):
+            center(fr, spec["hook_small"], "s", 56, 226 - 30 * p, 1 - p)
     center(fr, spec["title"], "b", 62, 425 + 20 * (1 - p), p)
     sub = None
     for x in S:
@@ -314,15 +332,18 @@ def main():
     S, total = plan(spec)
     tmp = tempfile.mkdtemp(prefix="band_")
     ct, mids, jobs, wavs = spec["crop_top"], {}, [], {}
-    ch = 720 - ct
-    cw = int(ch * W / BH) // 2 * 2
     for k, fn in spec["clips"].items():
         src = f"{raw}/{fn}"
         mids[k], wavs[k] = f"{tmp}/{k}.mp4", f"{tmp}/{k}.wav"
+        c = cv2.VideoCapture(src)                    # crop 값은 720p 기준, 원본 높이에 맞춰 키움
+        q = min(c.get(3), c.get(4)) / 720
+        c.release()
+        ch = int((720 - ct) * q) // 2 * 2
+        cw = int(ch * W / BH) // 2 * 2
         jobs.append(subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-i", src, "-an", "-vf",
-            f"fps={FPS},crop={cw}:{ch}:{spec.get('crop_x', 134)}:{ct},scale={ZW}:-2:flags=lanczos,{spec.get('grade', {}).get(k, GRADE)}",
+            f"fps={FPS},crop={cw}:{ch}:{int(spec.get('crop_x', 134) * q)}:{int(ct * q)},scale={ZW}:-2:flags=lanczos,{spec.get('grade', {}).get(k, GRADE)}",
             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "12", "-g", "10", mids[k]]))
-        jobs.append(subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "1", "-af", CLEAN, wavs[k]]))
+        jobs.append(subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-i", src, "-map", "0:a:0", "-ac", "1", "-ar", "48000", "-af", spec.get("voice", CLEAN), wavs[k]]))
     if any(j.wait() for j in jobs):
         sys.exit("전처리 실패")
     import wave
