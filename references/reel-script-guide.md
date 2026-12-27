@@ -1,37 +1,37 @@
-# 릴스 대본 쓰는 법 (2026-12-27 연구, H님: "대본 기본 스타일 자체를 바꿔야된다")
-**버린 옛 흐름**: 질문 → 설명 → 비유 → 조언 → "댓글에 적어 주세요". 매 편 똑같고 뒤가 보임.
+# 릴스 로직 v1 (2026-12-27, H님: "로직부터 만들어. 상위 1%와 스토리텔링 잘하는 사람들의 로직을 분석해서")
+이 문서가 대본의 유일한 기준. 대본은 H님이 로직에 동의한 뒤에 씀. (상태: H님 확인 기다리는 중)
 
-## 근거
-- "그리고"가 아니라 "그런데·그래서"로 잇기 (사우스파크 작가들) https://nofilmschool.com/2015/04/tony-zhou-storytelling-video-essay-f-fake-therefore-but-and-then
-- 사건으로 궁금하게 하고, 그 뒤에 생각을 말하기 (아이라 글래스) https://www.thisamericanlife.org/extras/ira-glass-on-storytelling
-- 조금 알려 주면 더 알고 싶어짐 (뢰벤스타인, 정보의 빈틈) https://www.cmu.edu/dietrich/sds/docs/golman/golman_loewenstein_curiosity.pdf
-- 놀라움·감탄처럼 끓는 감정은 퍼지고 슬픔은 덜 퍼짐 (버거·밀크먼 2012, 신문 기사 공유 연구라 릴스와 똑같지는 않음) https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf
-- 인스타 대표가 말한 중요한 신호 = 본 시간·좋아요·보내기 (2차 자료로 확인) https://www.dataslayer.ai/blog/instagram-algorithm-2025-complete-guide-for-marketers
+## 분석한 사람들 (대부분 인터뷰·요약 글로 확인, 영상 원본은 못 봄)
+- 제니 호요스(쇼츠): 첫 문장 → 3초 안쪽 예고 → "그런데·그래서" → 반전으로 끝, 끝이 첫 문장으로 이어짐. 초5 수준 말 https://creatorscience.com/podcast/jenny-hoyos/ https://multimodalsociety.com/blog/viral-short-form-video
+- 미스터비스트: 제목부터 정하고, 시작하자마자 제목의 약속을 지킴 https://simonwillison.net/2024/Sep/15/how-to-succeed-in-mrbeast-production/
+- 제퍼슨 피셔(차 안에서 혼자 말하는 변호사, 천만 명대): 한 사람을 떠올리고, 그 사람에게 알려 줄 것 하나, 군더더기 없이 1분 안 https://nathanbarry.com/how-jefferson-fisher-built-6m-followers-in-40-minutes-a-day-083/
+- 캘러웨이: 고개 끄덕일 말 → "그런데" → 정반대 https://moderncreator.app/2026-11-04-kallaway-how-to-create-hooks-better-than-99-of-people
+- 알렉스 호르모지: 멈추게 → 붙잡게 → 보상 https://www.shortform.com/blog/100m-leads-alex-hormozi/
+- 매튜 딕스(이야기 대회 여러 번 우승): 이야기는 생각이 바뀌는 5초를 위한 것, 시작은 끝의 반대 https://www.artofmanliness.com/social/social-skills/how-to-tell-better-stories/
+- 히스 형제: 단순·뜻밖·눈에 보이게·감정·이야기 https://readingraphics.com/book-summary-made-to-stick/
+- 사우스파크 작가: "그리고" 대신 "그런데·그래서" https://nofilmschool.com/2015/04/tony-zhou-storytelling-video-essay-f-fake-therefore-but-and-then
+- 연구: 반전이 많고 큰 이야기가 더 사랑받음(상관관계) https://pmc.ncbi.nlm.nih.gov/articles/PMC11421681/ · 쉬운 말·희망·긴장은 붙잡고 슬픔은 놓침 https://www.eurekalert.org/news-releases/983503
+- 우리 기록: 제일 잘된 편도 셋 중 둘이 3초 안에 넘김, 평균 7~8초
 
-## 순서
-1 장면 한가운데서 시작(설명·인사 X) → 2 보는 사람이 뻔한 답을 믿게 함 → 3 "그런데"로 깨기 → 4 새 궁금증 하나 더 → 5 진짜 반전(뒤쪽) → 6 H님 생각은 여기서 한 번, 두세 문장 → 7 여운 있는 짧은 한 줄로 끝. 댓글 질문은 말로 하지 않고 캡션에.
+## 공통점
+① 끝(바뀔 생각)을 먼저 정함 ② 첫 문장이 바로 약속 ③ 기대를 만들고 깨기 ④ 한 사람에게 하나만 ⑤ 쉬운 말
 
-## 검사
-- 문장 사이에 "그리고"만 들어가면 다시 씀
-- 가운데까지 듣고 끝을 맞힐 수 있으면 다시 씀
-- 설명 문장이 세 개 이어지면 줄임
-- 지어낸 인물은 "그려 볼게요"처럼 상상임을 밝힘. H님 경험인 척 X
-- 바로 앞 편과 다른 틀을 씀
+## A. 만드는 순서 (끝에서 앞으로)
+1 사람: 지금 어떤 밤을 보내는 누구인가 (한 명)
+2 생각 바꾸기: 보기 전 "○○" → 본 뒤 "△△" (이 칸이 안 채워지면 만들지 않음. △△ = H님 생각)
+3 끝 문장: △△를 스무 글자 안쪽으로
+4 첫 문장: 그 사람이 믿는 ○○를 정면으로 깨기
+5 사이: "그런데·그래서"로만 잇기
+6 빼기: 없어도 통하는 문장 전부 삭제
 
-## 틀 (돌려 씀)
-가 두 사람 비교 뒤 정체 반전 · 나 듣는 사람과 말싸움(반박을 대신 해 줌) · 다 사람처럼 그린 마음(짧은 우화) · 라 끝 장면부터 보여 주고 거꾸로 · 마 실제 사건·연구를 답 숨기고 풀기
+## B. 들리는 순서 (20~35초)
+멈춤(0~3초, 뜻밖의 말) → 내 얘기(~8초, 눈에 보이는 장면 하나) → 뒤집기(~15초, 진짜 원인) → 길(~25초, 할 것 하나) → 한 문장(H님 생각, 첫 문장의 뜻이 풀림)
 
-## 최종 로직 (2026-12-27, 이야기 연구 + 우리 릴스 기록. 위 순서와 부딪히면 이게 이김)
-우리 기록: 제일 잘된 편(v010)도 셋 중 둘이 3초 안에 넘기고 평균 7~8초만 봄. → 뒤쪽 반전은 대부분 못 봄. **첫 문장이 이미 반전이어야 하고, 두 번째 반전은 15초 안에.**
-1. 0~3초 말이 안 되는 주장 (들은 사람이 "뭐?" 함). 시간·장소 설명으로 시작 X
-2. 3~10초 내 얘기 장면 하나로 증거 (눈에 보이는 말)
-3. 10~15초 첫 번째 뒤집기 (다들 믿던 원인이 틀림)
-4. 15~30초 진짜 원인. 새 정보만, 문장 짧게
-5. 30초~ 두 번째 뒤집기 (나쁜 일이 다르게 보임)
-6. 보내고 싶은 한 문장 = H님 생각
-7. 첫 문장으로 돌아가 뜻을 풀어 주고 바로 끝. 길이 40초 안팎(글자 200자 안팎)
-근거: 반전이 많고 큰 이야기가 더 사랑받음, 단 상관관계 https://pmc.ncbi.nlm.nih.gov/articles/PMC11421681/ · 쉬운 말과 설렘·희망·긴장은 계속 읽게 하고 슬픔은 멈추게 함, 결말이 확실하면 덜 봄 https://www.eurekalert.org/news-releases/983503 · 영상 이야기는 빠르게 나아갈수록 좋음 https://knowledge.wharton.upenn.edu/podcast/knowledge-at-wharton-podcast/the-science-of-blockbusters-what-makes-a-good-story/ · 반전은 드물어질수록 커야 하고 세 번쯤이 알맞음(연구자 인터뷰) https://freakonomics.com/podcast/how-to-create-suspense/ · '너'에게 하는 말이 더 사랑받음(영어 노래 연구) https://knowledge.wharton.upenn.edu/podcast/knowledge-at-wharton-podcast/what-makes-songs-popular-its-all-about-you/
-한계: 대부분 영화·책·기사·노래 연구. 릴스에서 맞는지는 올려서 3초 넘김 비율과 평균 본 시간으로 확인.
+## C. 통과 검사 (하나라도 아니오면 다시)
+1 첫 문장만 듣고 "왜?"가 나오나 2 15초 안에 생각이 한 번 뒤집히나 3 중간에 끝을 못 맞히나 4 초등학생도 한 번에 알아듣나 5 친구에게 한 문장으로 옮길 수 있나 6 H님만의 생각이 있나(찐팬) 7 첫 문장의 약속을 지켰나(낚시 X)
 
-## 마지막 검사: 심플 (H님, 2026-12-27)
-한 편 = 생각 하나 · 한 문장 = 말 하나, 스무 글자 안쪽 · 빼도 뜻이 통하는 문장은 뺌 · 비유는 많아야 하나 · 20~30초를 먼저 노림 · 다 듣고 한 문장으로 옮길 수 있나?
+## D. 매 편 바꾸는 것 (똑같아지지 않게)
+순서는 지키되 '뒤집는 방법'을 바꿈: 원인 뒤집기 · 정체 뒤집기(알고 보니 같은 사람) · 뜻 뒤집기(나쁜 줄 알았는데 좋은 일) · 편 뒤집기(내가 아니라 상대가) · 실제 사건. 같은 방법 두 편 연속 X. 지어낸 인물은 상상임을 밝힘.
+
+## E. 올린 뒤
+3초 넘김 비율 → 첫 문장을 고침 · 평균 본 시간 → 뒤집기를 앞으로 · 저장·보내기·DM → 끝 문장을 고침. 한 번에 하나만 바꿈.
