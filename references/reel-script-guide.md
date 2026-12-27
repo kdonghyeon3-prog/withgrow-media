@@ -32,3 +32,6 @@
 7. 첫 문장으로 돌아가 뜻을 풀어 주고 바로 끝. 길이 40초 안팎(글자 200자 안팎)
 근거: 반전이 많고 큰 이야기가 더 사랑받음, 단 상관관계 https://pmc.ncbi.nlm.nih.gov/articles/PMC11421681/ · 쉬운 말과 설렘·희망·긴장은 계속 읽게 하고 슬픔은 멈추게 함, 결말이 확실하면 덜 봄 https://www.eurekalert.org/news-releases/983503 · 영상 이야기는 빠르게 나아갈수록 좋음 https://knowledge.wharton.upenn.edu/podcast/knowledge-at-wharton-podcast/the-science-of-blockbusters-what-makes-a-good-story/ · 반전은 드물어질수록 커야 하고 세 번쯤이 알맞음(연구자 인터뷰) https://freakonomics.com/podcast/how-to-create-suspense/ · '너'에게 하는 말이 더 사랑받음(영어 노래 연구) https://knowledge.wharton.upenn.edu/podcast/knowledge-at-wharton-podcast/what-makes-songs-popular-its-all-about-you/
 한계: 대부분 영화·책·기사·노래 연구. 릴스에서 맞는지는 올려서 3초 넘김 비율과 평균 본 시간으로 확인.
+
+## 마지막 검사: 심플 (H님, 2026-12-27)
+한 편 = 생각 하나 · 한 문장 = 말 하나, 스무 글자 안쪽 · 빼도 뜻이 통하는 문장은 뺌 · 비유는 많아야 하나 · 20~30초를 먼저 노림 · 다 듣고 한 문장으로 옮길 수 있나?
