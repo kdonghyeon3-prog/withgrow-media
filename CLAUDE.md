@@ -49,7 +49,7 @@ WithGrow(@withgrow__) = H님의 자기계발·성장 브랜드. 이 저장소는
 3. Claude는 그 답을 되묻고 다듬어 `threads/from-chat.md`에 쌓음 (H님 말을 살림, 뜻 바꾸지 않음) → 그날 스레드 'H님 원본' 1개로 게시.
 
 **매주 (H님 15~20분, 한 번에 몰아서)**
-- 그 주 답 중 좋은 3개를 Claude가 **목소리 릴스 대본**(60~90초, 릴스 로직 v2)으로 다듬음 → H님이 읽거나 편하게 말해 녹음 → Claude가 편집(`edit_reel.py`: 자막·화면·음악)·게시. **인스타 릴스 = H님 목소리 릴스 + 움직이는 그래픽 릴스(H님 2026-12-22, `scripts/motion_reel.js`).**
+- 그 주 답 중 좋은 3개를 Claude가 **목소리 릴스 대본**(짧게, 5-2의 39~41번)으로 다듬음 → H님이 읽거나 편하게 말해 녹음 → Claude가 편집(`edit_reel.py`: 자막·화면·음악)·게시. **인스타 릴스 = H님 목소리 릴스 + 움직이는 그래픽 릴스(H님 2026-12-22, `scripts/motion_reel.js`).**
 - 반응 좋은 H님 스레드 글 1~2개 → 인스타 캐러셀(스레드 글 화면형 `post_card.py`)로 다시 씀.
 - **정보 캐러셀 (H님, 2026-12-20: "글만 말고 실제 정보 전달, 의미 있고 도움 되는 내용")**: 잘 되는 남의 캐러셀은 **구조·주제·순서만 참고**하고 글·이미지는 베끼지 않음. 내용 = 확인된 연구·원리 1개 → 쉬운 말 → 예시 → 오늘 할 한 가지 → 질문. 출처는 첫 댓글에 원문 그대로. 깃발 렌즈(정돈 vs 나아짐)를 한 장은 넣음. 후보 = `carousels/plan-info.md`.
 
@@ -262,7 +262,7 @@ WithGrow(@withgrow__) = H님의 자기계발·성장 브랜드. 이 저장소는
 - `references/question-bank.md` — 매일 H님께 드릴 질문
 - `carousels/plan-info.md` — 캐러셀·한 장짜리·그래픽 릴스 작업 방식 (기준)
 - `references/line-bank.md` — 쓴 문장·안 쓴 문장 모음
-- `references/reel-script-guide.md` — **릴스 대본 로직 (모든 릴스 대본의 기준, H님 확정)**
+- `references/reel-script-guide.md` — **릴스 대본 로직 (v2 = H님 확정, 맨 위 v3 = 확인 전)**
 - `references/threads-logic.md` — **스레드 글 로직·하루 10개 나눔 (모든 스레드 글의 기준)**
 - `references/reel-guide.md` — 목소리 릴스 편집 / `references/human-nature-playbook.md` — 사람 심리 참고
 - `threads/from-chat.md` — H님 원본 재료
