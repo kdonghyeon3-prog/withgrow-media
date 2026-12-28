@@ -1,8 +1,12 @@
 """얼굴 릴스 자르기 + 자막 (H님 확정 틀, 2026-12-28): 원래 색 그대로, 위아래만 검게 자름, 흰 자막, 목소리는 잡음만 줄임.
 python3 -I scripts/cut_reel.py <spec.json> <원본 영상> <결과.mp4>
 spec: {"crop": 위에서 자를 픽셀(1080x1920 기준), "S": [[시작 프레임, 끝 프레임], ...] (30fps), "CAP": [[원본 초, "자막", 크게 0/1], ...]}
+선택 "eq": 목소리가 먹먹할 때 쓰는 ffmpeg 소리 필터 (없으면 잡음만 줄임)
+선택 "wb": {"mid": [x,y,w,h], "win": [x,y,w,h]} = 회색 벽·밝은 창 자리(1080x1920 기준). 장면마다 휴대폰이 바꾼 색을 똑같이 맞추고 뿌연 느낌만 걷음.
+  화면 전체에 똑같이 적용함. 사람과 배경을 나눠 만지지 않음.
 원본·결과 영상은 저장소에 넣지 않음."""
 import json, os, subprocess, sys, tempfile
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 R = os.environ.get('WG', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -24,14 +28,45 @@ def run(*a):
     return subprocess.run(['ffmpeg', '-hide_banner', *a], check=True, capture_output=True, text=True).stderr
 
 
+BASE = 'fps=30,scale=1080:1920:flags=lanczos'
+RGB = 'scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=gbrp'
+TONE = SPEC.get('tone', [[0, 0], [10, 2], [50, 43], [115, 119], [170, 176], [242, 232], [255, 244]])
+MID, WIN = SPEC.get('mid_to', [133, 129, 123]), SPEC.get('win_to', [241, 242, 237])
+
+
+def curve(x, y, q):
+    """부드럽게 이어지는 곡선 (꺾이거나 넘치지 않음)."""
+    x, y = np.array(x, float), np.array(y, float)
+    h = np.diff(x); d = np.diff(y) / h; m = np.zeros(len(x)); m[0], m[-1] = d[0], d[-1]
+    for i in range(1, len(x) - 1):
+        if d[i - 1] * d[i] > 0:
+            a, b = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]; m[i] = (a + b) / (a / d[i - 1] + b / d[i])
+    k = np.clip(np.searchsorted(x, q, side='right') - 1, 0, len(h) - 1); t = (q - x[k]) / h[k]
+    return (2 * t**3 - 3 * t**2 + 1) * y[k] + (t**3 - 2 * t**2 + t) * h[k] * m[k] + (3 * t**2 - 2 * t**3) * y[k + 1] + (t**3 - t**2) * h[k] * m[k + 1]
+
+
+def grade(i, a, b, d):
+    """장면 i의 벽·창 색을 재서 색표(cube)를 만듦."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str((a + b) / 2), '-i', F, '-frames:v', '1', '-vf', f'{BASE},{RGB},format=rgb24',
+                          '-f', 'rawvideo', '-'], check=True, capture_output=True).stdout
+    im = np.frombuffer(raw, np.uint8).reshape(1920, 1080, 3)
+    med = lambda r: np.median(im[r[1]:r[1] + r[3], r[0]:r[0] + r[2]].reshape(-1, 3), 0)
+    g, w = med(SPEC['wb']['mid']), med(SPEC['wb']['win']); print('장면', i, '벽', g, '창', w)
+    q = np.arange(256.)
+    L = [np.clip(curve(*zip(*TONE), np.clip(curve([0, g[c], w[c], 255], [0, MID[c], WIN[c], 255], q), 0, 255)), 0, 255) / 255 for c in range(3)]
+    open(f'{d}/{i}.cube', 'w').write('LUT_1D_SIZE 256\n' + ''.join('%.6f %.6f %.6f\n' % v for v in zip(*L)))
+    return f',{RGB},lut1d={d}/{i}.cube,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'
+
+
 CAP = SPEC['CAP']
 ts = [T(c[0]) for c in CAP] + [D + 1]
 n = len(S)
 with tempfile.TemporaryDirectory() as d:
-    fc = f'[0:v]fps=30,scale=1080:1920:flags=lanczos,crop=1080:{CH}:0:{SPEC["crop"]},pad=1080:1920:0:{TOP}:black,split={n}' + ''.join(f'[s{i}]' for i in range(n)) + ';'
-    fc += f'[0:a:0]aresample=48000,aformat=channel_layouts=mono,highpass=f=60,arnndn=m={R}/assets/audio/rnnoise-cb.rnnn:mix=0.35,asplit={n}' + ''.join(f'[t{i}]' for i in range(n)) + ';'
+    pad = f'crop=1080:{CH}:0:{SPEC["crop"]},pad=1080:1920:0:{TOP}:black'
+    fc = f'[0:v]{BASE},split={n}' + ''.join(f'[s{i}]' for i in range(n)) + ';'
+    fc += f'[0:a:0]aresample=48000,aformat=channel_layouts=mono,highpass=f=60,arnndn=m={R}/assets/audio/rnnoise-cb.rnnn:mix=0.35{',' + SPEC['eq'] if SPEC.get('eq') else ''},asplit={n}' + ''.join(f'[t{i}]' for i in range(n)) + ';'
     for i, (a, b) in enumerate(S):
-        fc += f'[s{i}]trim={a}:{b},setpts=PTS-STARTPTS[v{i}];[t{i}]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={b - a - .04}:d=0.04[a{i}];'
+        fc += f'[s{i}]trim={a}:{b},setpts=PTS-STARTPTS{grade(i, a, b, d) if SPEC.get("wb") else ""},{pad}[v{i}];[t{i}]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={b - a - .04}:d=0.04[a{i}];'
     fc += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[b0][a]'
     inp = []
     for i, (_, t, big) in enumerate(CAP):
