@@ -272,7 +272,8 @@ WithGrow(@withgrow__) = H님의 자기계발·성장 브랜드. 이 저장소는
 - **캐러셀**: 기본 = 어두운 사진형 `python3 -I scripts/photo_deck.py <폴더>`(deck.json) · 검은 카드 `node scripts/dark_cards.js <폴더>`. 스레드 글 화면형 `post_card.py`도 가끔. 그 외 `calm.py`·`carousel.py`(classic) 세부는 보관본.
 - **움직이는 그래픽 릴스**: `node scripts/motion_reel.js reels/m-<이름>` → 확인 후 `publish.py <폴더> --reel`.
 - **글 릴스**(멈춤): `scripts/text_reel.py`, 음악 `assets/music/solemn.wav`. 다시 쓸 땐 H님과 상의.
-- **지금 쓰는 릴스 편집** = `scripts/edit_band.py` (검은 배경 + 가운데 띠, `references/reel-guide.md` 맨 아래). 얼굴 흐림 `scripts/face_mosaic.py --blur`. 스레드 출처 답글 `threads.py source`.
+- **새 계정 얼굴 릴스 편집 (H님 확정 틀, 2026-12-28)** = `python3 -I scripts/cut_reel.py <spec.json> <원본> <결과>` (원래 색, 위아래 자름, 흰 자막, 딴 데 보는 곳·더듬은 말 자름).
+- **예전 릴스 편집** = `scripts/edit_band.py` (검은 배경 + 가운데 띠, `references/reel-guide.md` 맨 아래). 얼굴 흐림 `scripts/face_mosaic.py --blur`. 스레드 출처 답글 `threads.py source`.
 - 음악: API로 인스타 음악을 못 넣음. 이미 올린 릴스엔 음악 추가 불가.
 - 토큰·키는 절대 채팅·파일·코드에 넣지 않음 (환경 네트워크 시크릿만).
 
