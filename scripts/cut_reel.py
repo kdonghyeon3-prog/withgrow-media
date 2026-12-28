@@ -2,6 +2,7 @@
 python3 -I scripts/cut_reel.py <spec.json> <원본 영상> <결과.mp4>
 spec: {"crop": 위에서 자를 픽셀(1080x1920 기준), "S": [[시작 프레임, 끝 프레임], ...] (30fps), "CAP": [[원본 초, "자막", 크게 0/1], ...]}
 선택 "eq": 목소리가 먹먹할 때 쓰는 ffmpeg 소리 필터 (없으면 잡음만 줄임)
+선택 "dry": 0~1 = 방 울림을 줄이는 세기 (scripts/dry_voice.py). 울릴 때만 씀
 선택 "wb": {"mid": [x,y,w,h], "win": [x,y,w,h]} = 회색 벽·밝은 창 자리(1080x1920 기준). 장면마다 휴대폰이 바꾼 색을 똑같이 맞추고 뿌연 느낌만 걷음.
   화면 전체에 똑같이 적용함. 사람과 배경을 나눠 만지지 않음.
 원본·결과 영상은 저장소에 넣지 않음."""
@@ -64,7 +65,12 @@ n = len(S)
 with tempfile.TemporaryDirectory() as d:
     pad = f'crop=1080:{CH}:0:{SPEC["crop"]},pad=1080:1920:0:{TOP}:black'
     fc = f'[0:v]{BASE},split={n}' + ''.join(f'[s{i}]' for i in range(n)) + ';'
-    fc += f'[0:a:0]aresample=48000,aformat=channel_layouts=mono,highpass=f=60,arnndn=m={R}/assets/audio/rnnoise-cb.rnnn:mix=0.35{',' + SPEC['eq'] if SPEC.get('eq') else ''},asplit={n}' + ''.join(f'[t{i}]' for i in range(n)) + ';'
+    au, pre, vin = '[0:a:0]', f'aresample=48000,aformat=channel_layouts=mono,highpass=f=60,arnndn=m={R}/assets/audio/rnnoise-cb.rnnn:mix=0.35', []
+    if SPEC.get('dry'):
+        run('-y', '-i', F, '-map', '0:a:0', '-vn', '-af', pre.replace('arnndn', 'volume=18dB,arnndn'), f'{d}/a.wav')
+        subprocess.run([sys.executable, '-I', f'{R}/scripts/dry_voice.py', f'{d}/a.wav', f'{d}/b.wav', str(SPEC['dry'])], check=True)
+        au, pre, vin = f'[{len(CAP) + 1}:a]', 'anull', ['-i', f'{d}/b.wav']
+    fc += f"{au}{pre}{',' + SPEC['eq'] if SPEC.get('eq') else ''},asplit={n}" + ''.join(f'[t{i}]' for i in range(n)) + ';'
     for i, (a, b) in enumerate(S):
         fc += f'[s{i}]trim={a}:{b},setpts=PTS-STARTPTS{grade(i, a, b, d) if SPEC.get("wb") else ""},{pad}[v{i}];[t{i}]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={b - a - .04}:d=0.04[a{i}];'
     fc += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[b0][a]'
@@ -79,7 +85,7 @@ with tempfile.TemporaryDirectory() as d:
         p.alpha_composite(Image.merge('RGBA', [Image.new('L', (1080, 300), 255)] * 3 + [im]))
         p.save(f'{d}/{i}.png'); inp += ['-i', f'{d}/{i}.png']
         fc += f";[b{i}][{i + 1}:v]overlay=0:1090:enable='gte(t,{ts[i] - .017:.3f})*lt(t,{ts[i + 1] - .017:.3f})'[b{i + 1}]"
-    run('-y', '-i', F, *inp, '-filter_complex', fc, '-map', f'[b{len(CAP)}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
+    run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[b{len(CAP)}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
         '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'pcm_s16le', f'{d}/c.mov')
     g = -15.5 - float(run('-i', f'{d}/c.mov', '-vn', '-af', 'ebur128', '-f', 'null', '-').rsplit('I:', 1)[1].split()[0])
     run('-y', '-i', f'{d}/c.mov', '-c:v', 'copy', '-af', f'volume={g}dB,alimiter=limit=0.84:attack=4:release=80:level=disabled,aresample=48000',
