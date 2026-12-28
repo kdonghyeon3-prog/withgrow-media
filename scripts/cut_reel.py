@@ -2,6 +2,7 @@
 python3 -I scripts/cut_reel.py <spec.json> <원본 영상> <결과.mp4>
 spec: {"crop": 위에서 자를 픽셀(1080x1920 기준), "S": [[시작 프레임, 끝 프레임], ...] (30fps), "CAP": [[원본 초, "자막", 크게 0/1], ...]}
 선택 "eq": 목소리가 먹먹할 때 쓰는 ffmpeg 소리 필터 (없으면 잡음만 줄임)
+선택 "title": 위쪽 검은 부분에 처음부터 끝까지 떠 있는 제목 한 줄 (있으면 화면을 80px 내려 인스타 위쪽 버튼에 안 가리게 함)
 선택 "dry": 0~1 = 방 울림을 줄이는 세기 (scripts/dry_voice.py). 울릴 때만 씀
 선택 "wb": {"mid": [x,y,w,h], "win": [x,y,w,h]} = 회색 벽·밝은 창 자리(1080x1920 기준). 장면마다 휴대폰이 바꾼 색을 똑같이 맞추고 뿌연 느낌만 걷음.
   화면 전체에 똑같이 적용함. 사람과 배경을 나눠 만지지 않음.
@@ -13,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 R = os.environ.get('WG', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SPEC, F, OUT = sys.argv[1:4]
 SPEC = json.load(open(SPEC, encoding='utf-8'))
-CH, TOP = 1350, 270                                  # 남기는 높이, 화면에서 놓는 자리
+CH, TOP = 1350, 350 if SPEC.get('title') else 270                                  # 남기는 높이, 화면에서 놓는 자리
 S = [(a / 30, b / 30) for a, b in SPEC['S']]
 Q, o = [], 0
 for a, b in S:
@@ -84,8 +85,16 @@ with tempfile.TemporaryDirectory() as d:
         p = Image.new('RGBA', (1080, 300), (0, 0, 0, 0)); p.putalpha(sh)
         p.alpha_composite(Image.merge('RGBA', [Image.new('L', (1080, 300), 255)] * 3 + [im]))
         p.save(f'{d}/{i}.png'); inp += ['-i', f'{d}/{i}.png']
-        fc += f";[b{i}][{i + 1}:v]overlay=0:1090:enable='gte(t,{ts[i] - .017:.3f})*lt(t,{ts[i + 1] - .017:.3f})'[b{i + 1}]"
-    run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[b{len(CAP)}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
+        fc += f";[b{i}][{i + 1}:v]overlay=0:{TOP + 820}:enable='gte(t,{ts[i] - .017:.3f})*lt(t,{ts[i + 1] - .017:.3f})'[b{i + 1}]"
+    last = f'b{len(CAP)}'
+    if SPEC.get('title'):
+        f = ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-7Bold.ttf', 56)
+        assert f.getlength(SPEC['title']) <= 920, '제목이 너무 김'
+        im = Image.new('RGBA', (1080, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(im).text((540, 50), SPEC['title'], font=f, fill=(255, 255, 255, 255), anchor='mm')
+        im.save(f'{d}/title.png'); vin += ['-i', f'{d}/title.png']
+        fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay=0:{TOP - 112}[tt]"; last = 'tt'
+    run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[{last}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
         '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'pcm_s16le', f'{d}/c.mov')
     g = -15.5 - float(run('-i', f'{d}/c.mov', '-vn', '-af', 'ebur128', '-f', 'null', '-').rsplit('I:', 1)[1].split()[0])
     run('-y', '-i', f'{d}/c.mov', '-c:v', 'copy', '-af', f'volume={g}dB,alimiter=limit=0.84:attack=4:release=80:level=disabled,aresample=48000',
