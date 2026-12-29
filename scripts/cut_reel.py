@@ -6,6 +6,9 @@ spec: {"crop": 위에서 자를 픽셀(1080x1920 기준), "S": [[시작 프레�
 선택 "dry": 0~1 = 방 울림을 줄이는 세기 (scripts/dry_voice.py). 울릴 때만 씀
 선택 "wb": {"mid": [x,y,w,h], "win": [x,y,w,h]} = 회색 벽·밝은 창 자리(1080x1920 기준). 장면마다 휴대폰이 바꾼 색을 똑같이 맞추고 뿌연 느낌만 걷음.
   화면 전체에 똑같이 적용함. 사람과 배경을 나눠 만지지 않음.
+선택 "look": "bw" = 흑백 (화면 전체 똑같이. 노란 벽은 자연히 어두워짐), "calm" = 원래 색에서 노란 기운만 덜어 냄
+선택 "zoom": [장면마다 확대 배율] (1 = 그대로, 1.1 = 살짝 확대), "face": [x,y] = 확대할 때 가운데가 될 곳(1080x1920 기준)
+자막에서 *단어* 처럼 별표로 감싸면 그 단어만 크게
 원본·결과 영상은 저장소에 넣지 않음."""
 import json, os, subprocess, sys, tempfile
 import numpy as np
@@ -60,11 +63,35 @@ def grade(i, a, b, d):
     return f',{RGB},lut1d={d}/{i}.cube,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'
 
 
+LOOK = {None: '',
+        'bw': f',{RGB},colorchannelmixer=.2:.3:.5:0:.2:.3:.5:0:.2:.3:.5:0,curves=all=\'0/0 .055/.014 .235/.15 .47/.42 .667/.66 .843/.84 1/.94\',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+        'calm': f',{RGB},curves=r=\'0/0 .235/.2 .82/.76 1/.95\':g=\'0/0 .235/.2 .7/.67 1/.95\':b=\'0/0 .235/.2 .53/.565 1/.95\',eq=saturation=.8,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'}[SPEC.get('look')]
+ZOOM, FACE = SPEC.get('zoom') or [1] * len(S), SPEC.get('face', [540, 900])
+
+
+def zoom(z):
+    if z == 1: return ''
+    w, h = round(1080 / z / 2) * 2, round(CH / z / 2) * 2
+    x = min(max(FACE[0] - w // 2, 0), 1080 - w); y = min(max(FACE[1] - SPEC['crop'] - round(h * (FACE[1] - SPEC['crop']) / CH), 0), CH - h)
+    return f'crop={w}:{h}:{x}:{y},scale=1080:{CH}:flags=lanczos,'
+
+
+def draw(t, big):
+    """자막 한 줄. *단어* 는 크게."""
+    fs = [ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-{w}.ttf', z) for w, z in (('8ExtraBold', 108) if big else ('7Bold', 78), ('8ExtraBold', 116))]
+    P = [(p, fs[i % 2]) for i, p in enumerate(t.split('*')) if p]
+    W = sum(f.getlength(p) for p, f in P); assert W <= 1000, ('자막이 너무 김', t)
+    im = Image.new('L', (1080, 300), 0); g = ImageDraw.Draw(im); x = 540 - W / 2
+    if len(P) == 1: g.text((540, 150), P[0][0], font=P[0][1], fill=255, anchor='mm'); return im
+    for p, f in P: g.text((x, 184), p, font=f, fill=255, anchor='ls'); x += f.getlength(p)
+    return im
+
+
 CAP = SPEC['CAP']
 ts = [T(c[0]) for c in CAP] + [D + 1]
 n = len(S)
 with tempfile.TemporaryDirectory() as d:
-    pad = f'crop=1080:{CH}:0:{SPEC["crop"]},pad=1080:1920:0:{TOP}:black'
+    pad = lambda z: f'crop=1080:{CH}:0:{SPEC["crop"]},{zoom(z)}pad=1080:1920:0:{TOP}:black'
     fc = f'[0:v]{BASE},split={n}' + ''.join(f'[s{i}]' for i in range(n)) + ';'
     au, pre, vin = '[0:a:0]', f'aresample=48000,aformat=channel_layouts=mono,highpass=f=60,arnndn=m={R}/assets/audio/rnnoise-cb.rnnn:mix=0.35', []
     if SPEC.get('dry'):
@@ -73,14 +100,11 @@ with tempfile.TemporaryDirectory() as d:
         au, pre, vin = f'[{len(CAP) + 1}:a]', 'anull', ['-i', f'{d}/b.wav']
     fc += f"{au}{pre}{',' + SPEC['eq'] if SPEC.get('eq') else ''},asplit={n}" + ''.join(f'[t{i}]' for i in range(n)) + ';'
     for i, (a, b) in enumerate(S):
-        fc += f'[s{i}]trim={a}:{b},setpts=PTS-STARTPTS{grade(i, a, b, d) if SPEC.get("wb") else ""},{pad}[v{i}];[t{i}]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={b - a - .04}:d=0.04[a{i}];'
+        fc += f'[s{i}]trim={a}:{b},setpts=PTS-STARTPTS{grade(i, a, b, d) if SPEC.get("wb") else ""}{LOOK},{pad(ZOOM[i])}[v{i}];[t{i}]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={b - a - .04}:d=0.04[a{i}];'
     fc += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[b0][a]'
     inp = []
     for i, (_, t, big) in enumerate(CAP):
-        f = ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-{"8ExtraBold" if big else "7Bold"}.ttf', 108 if big else 78)
-        assert f.getlength(t) <= 1000, ('자막이 너무 김', t)
-        im = Image.new('L', (1080, 300), 0)
-        ImageDraw.Draw(im).text((540, 150), t, font=f, fill=255, anchor='mm')
+        im = draw(t, big)
         sh = im.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * .95)))
         p = Image.new('RGBA', (1080, 300), (0, 0, 0, 0)); p.putalpha(sh)
         p.alpha_composite(Image.merge('RGBA', [Image.new('L', (1080, 300), 255)] * 3 + [im]))
