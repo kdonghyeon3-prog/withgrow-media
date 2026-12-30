@@ -78,7 +78,7 @@ def zoom(z):
     if z == 1: return ''
     w, h = round(1080 / z / 2) * 2, round(CH / z / 2) * 2
     x = min(max(FACE[0] - w // 2, 0), 1080 - w); y = min(max(FACE[1] - SPEC['crop'] - round(h * (FACE[1] - SPEC['crop']) / CH), 0), CH - h)
-    return f'crop={w}:{h}:{x}:{y},scale=1080:{CH}:flags=lanczos,'
+    return f'crop={w}:{h}:{x}:{y},scale=1080:{CH}:flags=lanczos,setsar=1,'
 
 
 def push():
