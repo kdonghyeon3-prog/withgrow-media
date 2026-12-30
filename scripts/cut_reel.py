@@ -10,6 +10,8 @@ spec: {"crop": 위에서 자를 픽셀(1080x1920 기준), "S": [[시작 프레�
   화면 전체에 똑같이 적용함. 사람과 배경을 나눠 만지지 않음.
 선택 "look": "bw" = 흑백 (화면 전체 똑같이. 노란 벽은 자연히 어두워짐), "calm" = 원래 색에서 노란 기운만 덜어 냄
 선택 "zoom": [장면마다 확대 배율] (1 = 그대로, 1.1 = 살짝 확대), "face": [x,y] = 확대할 때 가운데가 될 곳(1080x1920 기준)
+선택 "push": [[원본 초, 배율], ...] = 그 단어에서 뚝 확대 (다음 push 나 장면이 끝날 때까지 유지, "face" 자리를 가운데로. 1 = 원래대로)
+선택 "img": [["그림 이름", 시작 원본 초, 끝 원본 초, 가운데 x, 가운데 y, 너비], ...] = assets/pics 의 그림을 그 말에 맞춰 띄움
 자막에서 *단어* 처럼 별표로 감싸면 그 단어만 크게
 원본·결과 영상은 저장소에 넣지 않음."""
 import json, os, subprocess, sys, tempfile
@@ -79,6 +81,17 @@ def zoom(z):
     return f'crop={w}:{h}:{x}:{y},scale=1080:{CH}:flags=lanczos,'
 
 
+def push():
+    """중요한 말마다 뚝 확대."""
+    z = '1'
+    for a, m in SPEC['push']:
+        z = f'if(between(on/30,{T(a) - .017:.3f},{next(o + y - x for x, y, o in Q if a <= y) - .017:.3f}),{m},{z})'
+    x, y = FACE; c = []
+    for px, py in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        c += [f"'st(0,{z});{x}*(1-1/ld(0))+{px}*W/ld(0)'", f"'st(0,{z});{y}*(1-1/ld(0))+{py}*H/ld(0)'"]
+    return 'perspective=' + ':'.join(c) + ':interpolation=cubic:sense=source:eval=frame'
+
+
 def draw(t, big):
     """자막 한 줄. *단어* 는 크게."""
     fs = [ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-{w}.ttf', z) for w, z in (('8ExtraBold', 108) if big else ('7Bold', 78), ('8ExtraBold', 116))]
@@ -104,7 +117,7 @@ with tempfile.TemporaryDirectory() as d:
     fc += f"{au}{pre}{',' + SPEC['eq'] if SPEC.get('eq') else ''},asplit={n}" + ''.join(f'[t{i}]' for i in range(n)) + ';'
     for i, (a, b) in enumerate(S):
         fc += f'[s{i}]trim={a}:{b},setpts=PTS-STARTPTS{grade(i, a, b, d) if SPEC.get("wb") else ""}{LOOK},{pad(ZOOM[i])}[v{i}];[t{i}]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={b - a - .04}:d=0.04[a{i}];'
-    fc += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[b0][a]'
+    fc += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[{"p0" if SPEC.get("push") else "b0"}][a]' + (f';[p0]{push()}[b0]' if SPEC.get('push') else '')
     inp = []
     for i, (_, t, big) in enumerate(CAP):
         im = draw(t, big)
@@ -128,6 +141,12 @@ with tempfile.TemporaryDirectory() as d:
             sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(10)).point(lambda v: min(255, int(v * 1.5)))); sh.alpha_composite(im); im = sh
         im.save(f'{d}/title.png'); vin += ['-i', f'{d}/title.png']
         fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay=0:{130 if SPEC.get('no') else TOP - 112}[tt]"; last = 'tt'
+    for i, (name, a, b, x, y, w) in enumerate(SPEC.get('img', [])):
+        p = Image.open(f'{R}/assets/pics/{name}.png').convert('RGBA').resize((w, w), Image.LANCZOS)
+        im = Image.new('RGBA', (w + 80, w + 80), (0, 0, 0, 0)); im.paste(p, (40, 40))
+        sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * .7))); sh.alpha_composite(im)
+        sh.save(f'{d}/img{i}.png'); vin += ['-i', f'{d}/img{i}.png']
+        fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay={x - w // 2 - 40}:{y - w // 2 - 40}:enable='gte(t,{T(a) - .017:.3f})*lt(t,{T(b) - .017:.3f})'[g{i}]"; last = f'g{i}'
     run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[{last}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
         '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'pcm_s16le', f'{d}/c.mov')
     g = -15.5 - float(run('-i', f'{d}/c.mov', '-vn', '-af', 'ebur128', '-f', 'null', '-').rsplit('I:', 1)[1].split()[0])
