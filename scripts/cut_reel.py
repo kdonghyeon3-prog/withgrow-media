@@ -3,6 +3,8 @@ python3 -I scripts/cut_reel.py <spec.json> <원본 영상> <결과.mp4>
 spec: {"crop": 위에서 자를 픽셀(1080x1920 기준), "S": [[시작 프레임, 끝 프레임], ...] (30fps), "CAP": [[원본 초, "자막", 크게 0/1], ...]}
 선택 "eq": 목소리가 먹먹할 때 쓰는 ffmpeg 소리 필터 (없으면 잡음만 줄임)
 선택 "title": 위쪽 검은 부분에 처음부터 끝까지 떠 있는 제목 한 줄 (있으면 화면을 80px 내려 인스타 위쪽 버튼에 안 가리게 함)
+선택 "no": 시리즈 번호 (H님 확정 틀, 2026-12-30) = 화면을 자르지 않고 글씨만 띄움. 위에 작게 "성공할 2030 모으기 #N", 밑에 크게 제목, 가운데 자막
+선택 "nr": 잡음 줄이는 세기 0~1 (기본 0.35)
 선택 "dry": 0~1 = 방 울림을 줄이는 세기 (scripts/dry_voice.py). 울릴 때만 씀
 선택 "wb": {"mid": [x,y,w,h], "win": [x,y,w,h]} = 회색 벽·밝은 창 자리(1080x1920 기준). 장면마다 휴대폰이 바꾼 색을 똑같이 맞추고 뿌연 느낌만 걷음.
   화면 전체에 똑같이 적용함. 사람과 배경을 나눠 만지지 않음.
@@ -17,7 +19,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 R = os.environ.get('WG', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SPEC, F, OUT = sys.argv[1:4]
 SPEC = json.load(open(SPEC, encoding='utf-8'))
-CH, TOP = 1350, 350 if SPEC.get('title') else 270                                  # 남기는 높이, 화면에서 놓는 자리
+CH, TOP, CY = 1350, 350 if SPEC.get('title') else 270, 820                            # 남기는 높이, 화면에서 놓는 자리, 자막 자리
+if SPEC.get('no'): CH, TOP, CY, SPEC['crop'] = 1920, 0, 870, 0                          # 시리즈 틀: 자르지 않고 글씨만 띄움
 S = [(a / 30, b / 30) for a, b in SPEC['S']]
 Q, o = [], 0
 for a, b in S:
@@ -93,7 +96,7 @@ n = len(S)
 with tempfile.TemporaryDirectory() as d:
     pad = lambda z: f'crop=1080:{CH}:0:{SPEC["crop"]},{zoom(z)}pad=1080:1920:0:{TOP}:black'
     fc = f'[0:v]{BASE},split={n}' + ''.join(f'[s{i}]' for i in range(n)) + ';'
-    au, pre, vin = '[0:a:0]', f'aresample=48000,aformat=channel_layouts=mono,highpass=f=60,arnndn=m={R}/assets/audio/rnnoise-cb.rnnn:mix=0.35', []
+    au, pre, vin = '[0:a:0]', f'aresample=48000,aformat=channel_layouts=mono,highpass=f=60,arnndn=m={R}/assets/audio/rnnoise-cb.rnnn:mix={SPEC.get("nr", .35)}', []
     if SPEC.get('dry'):
         run('-y', '-i', F, '-map', '0:a:0', '-vn', '-af', pre.replace('arnndn', 'volume=18dB,arnndn'), f'{d}/a.wav')
         subprocess.run([sys.executable, '-I', f'{R}/scripts/dry_voice.py', f'{d}/a.wav', f'{d}/b.wav', str(SPEC['dry'])], check=True)
@@ -109,15 +112,21 @@ with tempfile.TemporaryDirectory() as d:
         p = Image.new('RGBA', (1080, 300), (0, 0, 0, 0)); p.putalpha(sh)
         p.alpha_composite(Image.merge('RGBA', [Image.new('L', (1080, 300), 255)] * 3 + [im]))
         p.save(f'{d}/{i}.png'); inp += ['-i', f'{d}/{i}.png']
-        fc += f";[b{i}][{i + 1}:v]overlay=0:{TOP + 820}:enable='gte(t,{ts[i] - .017:.3f})*lt(t,{ts[i + 1] - .017:.3f})'[b{i + 1}]"
+        fc += f";[b{i}][{i + 1}:v]overlay=0:{TOP + CY}:enable='gte(t,{ts[i] - .017:.3f})*lt(t,{ts[i + 1] - .017:.3f})'[b{i + 1}]"
     last = f'b{len(CAP)}'
     if SPEC.get('title'):
         f = ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-7Bold.ttf', 56)
         assert f.getlength(SPEC['title']) <= 920, '제목이 너무 김'
         im = Image.new('RGBA', (1080, 100), (0, 0, 0, 0))
         ImageDraw.Draw(im).text((540, 50), SPEC['title'], font=f, fill=(255, 255, 255, 255), anchor='mm')
+        if SPEC.get('no'):
+            f = ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-8ExtraBold.ttf', min(74, int(74 * 900 / ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-8ExtraBold.ttf', 74).getlength(SPEC['title']))))
+            im = Image.new('RGBA', (1080, 220), (0, 0, 0, 0)); g = ImageDraw.Draw(im)
+            g.text((540, 64), f"성공할 2030 모으기 #{SPEC['no']}", font=ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-6SemiBold.ttf', 44), fill=(255, 255, 255, 255), anchor='ms')
+            g.text((540, 164), SPEC['title'], font=f, fill=(255, 255, 255, 255), anchor='ms')
+            sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(10)).point(lambda v: min(255, int(v * 1.5)))); sh.alpha_composite(im); im = sh
         im.save(f'{d}/title.png'); vin += ['-i', f'{d}/title.png']
-        fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay=0:{TOP - 112}[tt]"; last = 'tt'
+        fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay=0:{190 if SPEC.get('no') else TOP - 112}[tt]"; last = 'tt'
     run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[{last}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
         '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'pcm_s16le', f'{d}/c.mov')
     g = -15.5 - float(run('-i', f'{d}/c.mov', '-vn', '-af', 'ebur128', '-f', 'null', '-').rsplit('I:', 1)[1].split()[0])
