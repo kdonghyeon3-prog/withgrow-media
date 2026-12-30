@@ -17,6 +17,7 @@ def main():
     p.add_argument('--gamma', type=float, default=1.4); p.add_argument('--zoom', type=float, default=1.0)
     p.add_argument('--ox', type=int, default=0); p.add_argument('--oy', type=int, default=0)
     p.add_argument('--size', type=int, default=130)
+    p.add_argument('--top', action='store_true')
     a = p.parse_args()
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(a.sec), '-i', a.video, '-frames:v', '1',
                           '-f', 'image2pipe', '-c:v', 'png', '-'], capture_output=True, check=True).stdout
@@ -36,13 +37,16 @@ def main():
         v = np.clip(g + (v - g) * .85, 0, 1) ** a.gamma
     im = Image.fromarray((v * a.op * 255).astype(np.uint8))
     d = ImageDraw.Draw(im)
-    d.text((W / 2, 900), f'성공할 2030 모으기 #{a.no}', font=font('Paperlogy-6SemiBold.ttf', 56), fill=(225, 225, 225), anchor='ms')
+    if a.top:  # 시리즈 문구를 위에 크게
+        d.text((W / 2, 350), f'성공할 2030 모으기 #{a.no}', font=font('Paperlogy-8ExtraBold.ttf', 84), fill='white', anchor='ms')
+    else:
+        d.text((W / 2, 900), f'성공할 2030 모으기 #{a.no}', font=font('Paperlogy-6SemiBold.ttf', 56), fill=(225, 225, 225), anchor='ms')
     y = 1050
     for line in a.topic.split('|'):
         sz = a.size
         while font('Paperlogy-8ExtraBold.ttf', sz).getlength(line) > 900: sz -= 2
         d.text((W / 2, y), line, font=font('Paperlogy-8ExtraBold.ttf', sz), fill='white', anchor='ms')
-        y += 160
+        y += round(a.size * 1.23)
     im.save(a.out, quality=95)
 
 main()

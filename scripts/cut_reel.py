@@ -120,13 +120,14 @@ with tempfile.TemporaryDirectory() as d:
         im = Image.new('RGBA', (1080, 100), (0, 0, 0, 0))
         ImageDraw.Draw(im).text((540, 50), SPEC['title'], font=f, fill=(255, 255, 255, 255), anchor='mm')
         if SPEC.get('no'):
-            f = ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-8ExtraBold.ttf', min(74, int(74 * 900 / ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-8ExtraBold.ttf', 74).getlength(SPEC['title']))))
+            tf = lambda z: ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-8ExtraBold.ttf', z)
+            f = tf(min(50, int(50 * 900 / tf(50).getlength(SPEC['title']))))
             im = Image.new('RGBA', (1080, 220), (0, 0, 0, 0)); g = ImageDraw.Draw(im)
-            g.text((540, 64), f"성공할 2030 모으기 #{SPEC['no']}", font=ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-6SemiBold.ttf', 44), fill=(255, 255, 255, 255), anchor='ms')
-            g.text((540, 164), SPEC['title'], font=f, fill=(255, 255, 255, 255), anchor='ms')
+            g.text((540, 80), f"성공할 2030 모으기 #{SPEC['no']}", font=ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-8ExtraBold.ttf', 68), fill=(255, 255, 255, 255), anchor='ms')
+            g.text((540, 160), SPEC['title'], font=f, fill=(255, 255, 255, 255), anchor='ms')
             sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(10)).point(lambda v: min(255, int(v * 1.5)))); sh.alpha_composite(im); im = sh
         im.save(f'{d}/title.png'); vin += ['-i', f'{d}/title.png']
-        fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay=0:{190 if SPEC.get('no') else TOP - 112}[tt]"; last = 'tt'
+        fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay=0:{130 if SPEC.get('no') else TOP - 112}[tt]"; last = 'tt'
     run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[{last}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
         '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'pcm_s16le', f'{d}/c.mov')
     g = -15.5 - float(run('-i', f'{d}/c.mov', '-vn', '-af', 'ebur128', '-f', 'null', '-').rsplit('I:', 1)[1].split()[0])
