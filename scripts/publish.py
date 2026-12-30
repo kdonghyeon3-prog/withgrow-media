@@ -13,6 +13,7 @@ import json, os, sys, time, glob, urllib.request, urllib.parse, urllib.error
 import subprocess
 API = "https://graph.facebook.com/v23.0"
 REF = os.environ.get("IG_REF") or subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip() or "main"
+ACCOUNT = os.environ.get("IG_ACCOUNT", "withgrow__")  # 새 계정은 scripts/flow.py 가 정해 줌
 RAW = f"https://raw.githubusercontent.com/kdonghyeon3-prog/withgrow-media/{REF}/"
 
 def call(method, path, params=None):
@@ -32,6 +33,11 @@ def call(method, path, params=None):
             return json.load(r)
     except urllib.error.HTTPError as e:
         sys.exit(f"API error {e.code} on {path}: {e.read().decode()[:500]}")
+
+def account_id():
+    accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"}).get("data", [])
+    uid = next((a["id"] for a in accts if a.get("username") == ACCOUNT), None)
+    return uid or sys.exit(f"@{ACCOUNT} 인스타가 연결돼 있지 않습니다")
 
 def wait_ready(cid):
     for _ in range(30):
@@ -54,10 +60,8 @@ def main():
     urls = [RAW + rel + "/" + os.path.basename(p) for p in imgs]
     if not 1 <= len(urls) <= 20:
         sys.exit(f"need 1-20 images, got {len(urls)}")
-    accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"})["data"]
-    acct = next(a for a in accts if a.get("username") == "withgrow__")
-    uid = acct["id"]
-    print("account:", acct["username"], uid, "| ref:", REF)
+    uid = account_id()
+    print("account:", ACCOUNT, uid, "| ref:", REF)
     for u in urls:
         with urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30) as r:
             assert r.status == 200, u
@@ -94,8 +98,7 @@ def reel(folder, dry):
     rel = os.path.relpath(folder).replace(os.sep, "/")
     url = RAW + rel + "/reel.mp4"
     cap = open(os.path.join(folder, "reel_caption.txt"), encoding="utf-8").read().strip()
-    accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"})["data"]
-    uid = next(a for a in accts if a.get("username") == "withgrow__")["id"]
+    uid = account_id()
     with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
         assert r.status == 200, url
     print("account:", uid, "| video URL OK:", url)
