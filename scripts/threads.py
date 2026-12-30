@@ -51,7 +51,7 @@ def call(method, path, params=None):
                 continue
             sys.exit(f"API 오류 {e.code} ({path}): {body}")
         except urllib.error.URLError as e:
-            if attempt < 3:
+            if attempt < 3 and "403" not in str(e):  # 403 = 환경이 막은 주소, 다시 해도 같음
                 time.sleep(2 ** attempt * 3)
                 continue
             sys.exit(f"네트워크 오류 ({path}): {e}")
