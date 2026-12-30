@@ -55,7 +55,7 @@ def problems(d, cfg):
 def child(cfg, *args):
     """다른 도구를 부름. 계정은 flow.json 의 것으로 못 박음."""
     ref = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=HERE).stdout.strip()
-    env = {**os.environ, "IG_ACCOUNT": cfg["account"], "IG_REF": ref}
+    env = {**os.environ, "IG_ACCOUNT": cfg["account"], "THREADS_ACCOUNT": cfg["threads_account"], "IG_REF": ref}
     r = subprocess.run([sys.executable, "-I", *map(str, args)], capture_output=True, text=True, env=env, cwd=HERE.parent)
     return r.returncode, (r.stdout + r.stderr).strip()
 
