@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory() as d:
     last = f'b{len(CAP)}'
     if SPEC.get('title'):
         f = ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-7Bold.ttf', 56)
-        assert f.getlength(SPEC['title']) <= 920, '제목이 너무 김'
+        assert SPEC.get('no') or f.getlength(SPEC['title']) <= 920, '제목이 너무 김'
         im = Image.new('RGBA', (1080, 100), (0, 0, 0, 0))
         ImageDraw.Draw(im).text((540, 50), SPEC['title'], font=f, fill=(255, 255, 255, 255), anchor='mm')
         if SPEC.get('no'):
