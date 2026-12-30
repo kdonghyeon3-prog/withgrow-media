@@ -149,7 +149,7 @@ with tempfile.TemporaryDirectory() as d:
         fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay={x - w // 2 - 40}:{y - w // 2 - 40}:enable='gte(t,{T(a) - .017:.3f})*lt(t,{T(b) - .017:.3f})'[g{i}]"; last = f'g{i}'
     run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[{last}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
         '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'pcm_s16le', f'{d}/c.mov')
-    g = -15.5 - float(run('-i', f'{d}/c.mov', '-vn', '-af', 'ebur128', '-f', 'null', '-').rsplit('I:', 1)[1].split()[0])
-    run('-y', '-i', f'{d}/c.mov', '-c:v', 'copy', '-af', f'volume={g}dB,alimiter=limit=0.84:attack=4:release=80:level=disabled,aresample=48000',
+    g = -14.3 - float(run('-i', f'{d}/c.mov', '-vn', '-af', 'ebur128', '-f', 'null', '-').rsplit('I:', 1)[1].split()[0])
+    run('-y', '-i', f'{d}/c.mov', '-c:v', 'copy', '-af', f'volume={g}dB,alimiter=limit=0.85:attack=4:release=80:level=disabled,aresample=48000,pan=stereo|c0=c0|c1=c0',
         '-ac', '2', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', OUT)
 print(round(D, 2), '초, 소리', round(g, 1), 'dB')
