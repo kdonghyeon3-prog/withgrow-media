@@ -12,13 +12,16 @@
 - 최근 내 글과 같은 내용이면 게시하지 않음 (중복 게시 방지).
 - 이미 내가 답글 단 댓글은 pending 에 나오지 않고, reply 도 거절 (상태를 API에서 직접 확인).
 - 네트워크 오류·5xx 는 최대 4번 재시도.
-인증: 환경의 네트워크 시크릿이 graph.threads.net 요청에 토큰을 넣어 줍니다.
+인증: 환경의 네트워크 시크릿이 graph.threads.net(새 계정은 graph.threads.com) 요청에 토큰을 넣어 줍니다.
       THREADS_TOKEN 환경변수가 있으면 그것을 대신 씁니다. 토큰을 파일에 적지 마세요.
 """
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
-API = "https://graph.threads.net/v1.0"
+# 계정마다 주소를 나눠 토큰이 섞이지 않게 함 (두 주소 다 메타 공식 주소, 네트워크 시크릿은 주소별로 하나).
+# withgrow__ = graph.threads.net, 새 계정 = graph.threads.com. 새 계정은 THREADS_ACCOUNT=makewhatuwant__ 를 붙임.
+ACCOUNT = os.environ.get("THREADS_ACCOUNT", "withgrow__")
+API = f"https://graph.threads.{'net' if ACCOUNT == 'withgrow__' else 'com'}/v1.0"
 MAX_LEN = 500
 
 
@@ -48,7 +51,7 @@ def call(method, path, params=None):
                 continue
             sys.exit(f"API 오류 {e.code} ({path}): {body}")
         except urllib.error.URLError as e:
-            if attempt < 3:
+            if attempt < 3 and "403" not in str(e):  # 403 = 환경이 막은 주소, 다시 해도 같음
                 time.sleep(2 ** attempt * 3)
                 continue
             sys.exit(f"네트워크 오류 ({path}): {e}")

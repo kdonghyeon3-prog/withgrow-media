@@ -44,7 +44,7 @@ def card(d, s):
 
 def build(d):
     deck = json.load(open(f"{d}/deck.json", encoding="utf-8"))
-    json.dump({"cards": [card(d, s) for s in deck["slides"]]}, open(f"{d}/cards.json", "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump({**({"brand": deck["brand"]} if "brand" in deck else {}), "cards": [card(d, s) for s in deck["slides"]]}, open(f"{d}/cards.json", "w", encoding="utf-8"), ensure_ascii=False)
     r = subprocess.run(["node", f"{HERE}/dark_cards.js", d], capture_output=True, text=True)
     return d, r.stdout.strip() + r.stderr[-400:]
 

@@ -1,9 +1,9 @@
 // 릴스와 같은 검은 카드 캐러셀 (H님, 2026-12-22). node scripts/dark_cards.js <폴더>
-// <폴더>/cards.json = {"cards":["<html>", ...]} → 01_01.jpg ... (1080x1350). 글씨 = Paperlogy, 아래 withgrow 고정.
+// <폴더>/cards.json = {"cards":["<html>", ...]} → 01_01.jpg ... (1080x1350). 글씨 = Paperlogy, 아래 이름 = cards.json의 "brand"(HTML, 없으면 withgrow).
 // 도우미 class: n(번호) t(큰 문장) s(작은 설명) g(그래픽 자리) / u = 밑줄 강조
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2]), F = path.join(__dirname, '../assets/fonts');
-const { cards } = JSON.parse(fs.readFileSync(dir + '/cards.json'));
+const { cards, brand = 'withgrow<span>위드그로우</span>' } = JSON.parse(fs.readFileSync(dir + '/cards.json'));
 const ff = [[400, '4Regular'], [500, '5Medium'], [600, '6SemiBold'], [700, '7Bold'], [800, '8ExtraBold']]
   .map(([w, n]) => `@font-face{font-family:P;font-weight:${w};src:url(file://${F}/Paperlogy-${n}.ttf)}`).join('');
 const css = `${ff}*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;background:#000;color:#fff;font-family:P;letter-spacing:-.02em;word-break:keep-all;position:relative;overflow:hidden}
@@ -21,7 +21,7 @@ u{text-decoration-thickness:.065em;text-underline-offset:.17em}
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1080, height: 1350 } });
   for (let i = 0; i < cards.length; i++) {
     const f = `${dir}/.tmp.html`;
-    fs.writeFileSync(f, `<meta charset=utf8><style>${css}</style>${cards[i]}<div class=brand>withgrow<span>위드그로우</span></div>`);
+    fs.writeFileSync(f, `<meta charset=utf8><style>${css}</style>${cards[i]}<div class=brand>${brand}</div>`);
     await p.goto('file://' + f); await p.evaluate(() => document.fonts.ready);
     await p.screenshot({ path: `${dir}/01_${String(i + 1).padStart(2, '0')}.jpg`, quality: 95, type: 'jpeg' }); fs.unlinkSync(f);
   }
