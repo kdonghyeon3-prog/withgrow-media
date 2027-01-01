@@ -12,17 +12,25 @@ spec: {"crop": 위에서 자를 픽셀(1080x1920 기준), "S": [[시작 프레�
 선택 "zoom": [장면마다 확대 배율] (1 = 그대로, 1.1 = 살짝 확대), "face": [x,y] = 확대할 때 가운데가 될 곳(1080x1920 기준)
 선택 "push": [[원본 초, 배율], ...] = 그 단어에서 뚝 확대 (다음 push 나 장면이 끝날 때까지 유지, "face" 자리를 가운데로. 1 = 원래대로)
 선택 "img": [["그림 이름", 시작 원본 초, 끝 원본 초, 가운데 x, 가운데 y, 너비], ...] = assets/pics 의 그림을 그 말에 맞춰 띄움
+선택 "full": true = 화면을 자르지 않고 꽉 채움 (시리즈 글씨 없이)
+선택 "cap": {"size": 54, "y": 1180} = 자막을 작은 한 줄로 (글자 크기, 글자 가운데 높이. 1080x1920 기준)
+선택 "photo": [["사진 파일", 시작 원본 초, 끝 원본 초], ...] = 그동안 사진을 화면에 꽉 채움 (자막은 사진 위에 그대로 보임).
+  뒤에 가운데 x, 가운데 y, 너비를 더 쓰면 작은 사진으로 툭 띄움. 파일은 spec 이 있는 폴더 기준 또는 전체 경로. 저장소에 사진을 넣지 않음.
+선택 "speed": 1.1 = 다 만든 영상과 목소리를 함께 빠르게 (목소리 높이는 그대로. 다른 시간 값은 원본 초 그대로 적음)
 자막에서 *단어* 처럼 별표로 감싸면 그 단어만 크게
 원본·결과 영상은 저장소에 넣지 않음."""
 import json, os, subprocess, sys, tempfile
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 R = os.environ.get('WG', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SPEC, F, OUT = sys.argv[1:4]
+HERE = os.path.dirname(os.path.abspath(SPEC))
 SPEC = json.load(open(SPEC, encoding='utf-8'))
 CH, TOP, CY = 1350, 350 if SPEC.get('title') else 270, 820                            # 남기는 높이, 화면에서 놓는 자리, 자막 자리
-if SPEC.get('no'): CH, TOP, CY, SPEC['crop'] = 1920, 0, 870, 0                          # 시리즈 틀: 자르지 않고 글씨만 띄움
+if SPEC.get('no') or SPEC.get('full'): CH, TOP, CY, SPEC['crop'] = 1920, 0, 870, 0                          # 시리즈 틀: 자르지 않고 글씨만 띄움
+SIZE = SPEC.get('cap', {}).get('size')
+if SPEC.get('cap', {}).get('y'): CY = SPEC['cap']['y'] - TOP - 150
 S = [(a / 30, b / 30) for a, b in SPEC['S']]
 Q, o = [], 0
 for a, b in S:
@@ -92,9 +100,15 @@ def push():
     return 'perspective=' + ':'.join(c) + ':interpolation=cubic:sense=source:eval=frame'
 
 
+def photo(name, w, h=None):
+    """사진을 w x h 로 가운데를 맞춰 자름. h 가 없으면 비율 그대로."""
+    im = ImageOps.exif_transpose(Image.open(os.path.join(HERE, name))).convert('RGBA')
+    return ImageOps.fit(im, (w, h), Image.LANCZOS) if h else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+
+
 def draw(t, big):
     """자막 한 줄. *단어* 는 크게."""
-    fs = [ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-{w}.ttf', z) for w, z in (('8ExtraBold', 108) if big else ('7Bold', 78), ('8ExtraBold', 116))]
+    fs = [ImageFont.truetype(f'{R}/assets/fonts/Paperlogy-{w}.ttf', z) for w, z in ((('7Bold', SIZE), ('8ExtraBold', round(SIZE * 1.3))) if SIZE else (('8ExtraBold', 108) if big else ('7Bold', 78), ('8ExtraBold', 116)))]
     P = [(p, fs[i % 2]) for i, p in enumerate(t.split('*')) if p]
     W = sum(f.getlength(p) for p, f in P); assert W <= 1000, ('자막이 너무 김', t)
     im = Image.new('L', (1080, 300), 0); g = ImageDraw.Draw(im); x = 540 - W / 2
@@ -117,7 +131,13 @@ with tempfile.TemporaryDirectory() as d:
     fc += f"{au}{pre}{',' + SPEC['eq'] if SPEC.get('eq') else ''},asplit={n}" + ''.join(f'[t{i}]' for i in range(n)) + ';'
     for i, (a, b) in enumerate(S):
         fc += f'[s{i}]trim={a}:{b},setpts=PTS-STARTPTS{grade(i, a, b, d) if SPEC.get("wb") else ""}{LOOK},{pad(ZOOM[i])}[v{i}];[t{i}]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={b - a - .04}:d=0.04[a{i}];'
-    fc += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[{"p0" if SPEC.get("push") else "b0"}][a]' + (f';[p0]{push()}[b0]' if SPEC.get('push') else '')
+    fc += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[{"p0" if SPEC.get("push") else "f0"}][a]' + (f';[p0]{push()}[f0]' if SPEC.get('push') else '')
+    last, small = 'f0', []
+    for i, (name, a, b, *at) in enumerate(SPEC.get('photo', [])):
+        if at: small.append((i, name, a, b, *at)); continue
+        photo(name, 1080, 1920).save(f'{d}/ph{i}.png'); vin += ['-i', f'{d}/ph{i}.png']
+        fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay=0:0:enable='gte(t,{T(a) - .017:.3f})*lt(t,{T(b) - .017:.3f})'[ph{i}]"; last = f'ph{i}'
+    fc += f';[{last}]null[b0]'
     inp = []
     for i, (_, t, big) in enumerate(CAP):
         im = draw(t, big)
@@ -147,9 +167,14 @@ with tempfile.TemporaryDirectory() as d:
         sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * .7))); sh.alpha_composite(im)
         sh.save(f'{d}/img{i}.png'); vin += ['-i', f'{d}/img{i}.png']
         fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay={x - w // 2 - 40}:{y - w // 2 - 40}:enable='gte(t,{T(a) - .017:.3f})*lt(t,{T(b) - .017:.3f})'[g{i}]"; last = f'g{i}'
-    run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[{last}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
+    for i, name, a, b, x, y, w in small:
+        im = photo(name, w); im.save(f'{d}/ph{i}.png'); vin += ['-i', f'{d}/ph{i}.png']
+        fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay={x - w // 2}:{y - im.height // 2}:enable='gte(t,{T(a) - .017:.3f})*lt(t,{T(b) - .017:.3f})'[ph{i}]"; last = f'ph{i}'
+    sp, aud = SPEC.get('speed', 1), 'a'
+    if sp != 1: fc += f';[{last}]setpts=PTS/{sp},fps=30[vs];[a]atempo={sp}[as]'; last, aud = 'vs', 'as'
+    run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[{last}]', '-map', f'[{aud}]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
         '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'pcm_s16le', f'{d}/c.mov')
     g = -14.3 - float(run('-i', f'{d}/c.mov', '-vn', '-af', 'ebur128', '-f', 'null', '-').rsplit('I:', 1)[1].split()[0])
     run('-y', '-i', f'{d}/c.mov', '-c:v', 'copy', '-af', f'volume={g}dB,alimiter=limit=0.85:attack=4:release=80:level=disabled,aresample=48000,pan=stereo|c0=c0|c1=c0',
         '-ac', '2', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', OUT)
-print(round(D, 2), '초, 소리', round(g, 1), 'dB')
+print(round(D / SPEC.get('speed', 1), 2), '초, 소리', round(g, 1), 'dB')
