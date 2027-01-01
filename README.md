@@ -9,6 +9,7 @@ WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.m
 |---|---|
 | `carousels/` | 캐러셀 게시물 하나 = 폴더 하나 (`NN_NN.jpg`, `caption.txt`, `first_comment.txt`, spec). |
 | `reels/` | H님 목소리 릴스 `v0NN-<주제>/`, 움직이는 그래픽 릴스 `m-<이름>/`, (멈춤) 글 릴스 `t0NN-<주제>/` |
+| `flows/` | 한 회분(스레드 글·캐러셀·나눌 자료·DM 글) = 폴더 하나. 방법 = `business/content-flow.md` |
 | `threads/` | 스레드 게시 기록 `posted.txt`, H님 대화에서 나온 재료 `from-chat.md` |
 | `posts/` | 캐러셀 예약 `queue.json`, 글 릴스 목록 `text_reel_queue.json`, 게시 기록 `log.jsonl` |
 | `business/` | 사업 기획: 상의할 것(`discussion-agenda.md`), 고민 수집(`voice-of-customer.md`), 챌린지·클럽 기획, 프로필 |
@@ -37,6 +38,7 @@ WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.m
 - `motion_gfx.py` — 릴스용 모션 그래픽
 
 **게시**
+- `flow.py` — 한 회분 점검·미리보기·게시 (스레드 → 캐러셀 → 링크 → 댓글 DM, `flows/<이름>`)
 - `publish.py` — 캐러셀·릴스 게시 (`--dry-run`, `--reel`)
 - `daily_post.py` — `posts/queue.json`에서 지금 시간 것 게시 (한 번에 2개까지)
 - `text_reel_post.py` — 글 릴스 무음 자동 게시 (지금은 안 씀: H님이 음악 넣어 직접 게시)
@@ -44,5 +46,5 @@ WithGrow(@withgrow__) 콘텐츠·자동화 저장소. 작업 기준은 `CLAUDE.m
 
 **반응 관리·숫자**
 - `ig_comments.py` — 인스타 댓글 pending / reply
-- `ig_dm.py` — 댓글 키워드 → DM
+- `ig_dm.py` — 댓글 키워드 → DM (`flow.py`가 부름)
 - `ig_report.py` — 주간 리포트 숫자

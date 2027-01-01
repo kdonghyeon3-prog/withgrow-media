@@ -14,7 +14,7 @@ import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 API = "https://graph.facebook.com/v23.0"
-ME = "withgrow__"
+ME = os.environ.get("IG_ACCOUNT", "withgrow__")
 MAX_LEN = 300
 
 
@@ -45,8 +45,9 @@ def call(method, path, params=None):
 
 
 def account_id():
-    accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"})["data"]
-    return next(a["id"] for a in accts if a.get("username") == ME)
+    accts = call("GET", "me/assigned_instagram_accounts", {"fields": "id,username"}).get("data", [])
+    uid = next((a["id"] for a in accts if a.get("username") == ME), None)
+    return uid or sys.exit(f"@{ME} 인스타가 연결돼 있지 않습니다")
 
 
 def comments(media_id):
