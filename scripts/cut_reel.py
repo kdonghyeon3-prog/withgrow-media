@@ -16,6 +16,7 @@ spec: {"crop": 위에서 자를 픽셀(1080x1920 기준), "S": [[시작 프레�
 선택 "cap": {"size": 54, "y": 1180} = 자막을 작은 한 줄로 (글자 크기, 글자 가운데 높이. 1080x1920 기준)
 선택 "photo": [["사진 파일", 시작 원본 초, 끝 원본 초], ...] = 그동안 사진을 화면에 꽉 채움 (자막은 사진 위에 그대로 보임).
   뒤에 가운데 x, 가운데 y, 너비를 더 쓰면 작은 사진으로 툭 띄움. 파일은 spec 이 있는 폴더 기준 또는 전체 경로. 저장소에 사진을 넣지 않음.
+선택 "speed": 1.1 = 다 만든 영상과 목소리를 함께 빠르게 (목소리 높이는 그대로. 다른 시간 값은 원본 초 그대로 적음)
 자막에서 *단어* 처럼 별표로 감싸면 그 단어만 크게
 원본·결과 영상은 저장소에 넣지 않음."""
 import json, os, subprocess, sys, tempfile
@@ -169,9 +170,11 @@ with tempfile.TemporaryDirectory() as d:
     for i, name, a, b, x, y, w in small:
         im = photo(name, w); im.save(f'{d}/ph{i}.png'); vin += ['-i', f'{d}/ph{i}.png']
         fc += f";[{last}][{len(CAP) + len(vin) // 2}:v]overlay={x - w // 2}:{y - im.height // 2}:enable='gte(t,{T(a) - .017:.3f})*lt(t,{T(b) - .017:.3f})'[ph{i}]"; last = f'ph{i}'
-    run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[{last}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
+    sp, aud = SPEC.get('speed', 1), 'a'
+    if sp != 1: fc += f';[{last}]setpts=PTS/{sp},fps=30[vs];[a]atempo={sp}[as]'; last, aud = 'vs', 'as'
+    run('-y', '-i', F, *inp, *vin, '-filter_complex', fc, '-map', f'[{last}]', '-map', f'[{aud}]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16',
         '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'pcm_s16le', f'{d}/c.mov')
     g = -14.3 - float(run('-i', f'{d}/c.mov', '-vn', '-af', 'ebur128', '-f', 'null', '-').rsplit('I:', 1)[1].split()[0])
     run('-y', '-i', f'{d}/c.mov', '-c:v', 'copy', '-af', f'volume={g}dB,alimiter=limit=0.85:attack=4:release=80:level=disabled,aresample=48000,pan=stereo|c0=c0|c1=c0',
         '-ac', '2', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', OUT)
-print(round(D, 2), '초, 소리', round(g, 1), 'dB')
+print(round(D / SPEC.get('speed', 1), 2), '초, 소리', round(g, 1), 'dB')
